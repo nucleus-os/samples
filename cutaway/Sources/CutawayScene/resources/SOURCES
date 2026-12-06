@@ -1,0 +1,16 @@
+Cutaway's textures and model. Each is CC0 1.0 or original to this sample.
+
+textures/tiles-wall.bmp
+  Blue-gray glazed wall tile, original.
+textures/tiles-floor.bmp
+  Marble floor, from ambientCG Marble001 (CC0): https://ambientcg.com/view?id=Marble001
+textures/vanity-marble.bmp
+  Countertop, from ambientCG Marble012 (CC0): https://ambientcg.com/view?id=Marble012
+textures/vanity-oak.bmp
+  Cabinet, from ambientCG Wood049 (CC0): https://ambientcg.com/view?id=Wood049
+textures/sauna-planks.bmp
+  Sauna planks, adapted from the same Wood049 oak texture (CC0).
+models/shower-figure.obj
+  Posed and re-normalized from MakeHuman's base mesh (CC0 1.0):
+  https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj
+  https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md
