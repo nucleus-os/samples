@@ -6,6 +6,7 @@ Swift package. Each sample is its own package; run it from its directory.
 
 | Sample | What it shows |
 |---|---|
+| [`ui-basics`](ui-basics) | A NucleusUI window: text, controls, scrolling, animation and gestures. |
 | [`cutaway`](cutaway) | Three cutaway rooms rendered by the Nucleus engine inside a Nucleus window. |
 
 The SDK's API documentation is at <https://nucleus-os.github.io/nucleus-sdk/>.
