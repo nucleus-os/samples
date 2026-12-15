@@ -1,0 +1,54 @@
+import Foundation
+
+struct NotebookProvider: NotebookServices {
+    private let disk = NotebookDisk()
+
+    func restore() async throws -> String? { try await disk.restore() }
+    func save(_ snapshot: String) async throws { try await disk.save(snapshot) }
+
+    func fetchObservation() async throws -> String {
+        guard let url = Bundle.module.url(forResource: "survey", withExtension: "txt")
+        else { throw NotebookError.unavailable }
+        try Task.checkCancellation()
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+}
+
+private actor NotebookDisk {
+    private func location() throws -> URL {
+        let root = try FileManager.default.url(
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil,
+            create: false)
+        return root.appendingPathComponent("NucleusFieldNotesSample/observations.txt")
+    }
+
+    func restore() throws -> String? {
+        let handle: FileHandle
+        do {
+            handle = try FileHandle(forReadingFrom: location())
+        } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
+            return nil
+        }
+        defer { try? handle.close() }
+        var data = Data()
+        while data.count <= 65536, let chunk = try handle.read(upToCount: 65537 - data.count),
+            !chunk.isEmpty
+        {
+            data.append(chunk)
+        }
+        guard data.count <= 65536, let text = String(data: data, encoding: .utf8)
+        else { throw NotebookError.invalidData }
+        return text
+    }
+
+    func save(_ text: String) throws {
+        guard text.utf8.count <= 65536 else { throw NotebookError.invalidData }
+        let url = try location()
+        try FileManager.default.createDirectory(
+            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Task.checkCancellation()
+        do {
+            try Data(text.utf8).write(to: url, options: .atomic)
+        } catch CocoaError.fileWriteOutOfSpace { throw NotebookError.quota }
+    }
+}

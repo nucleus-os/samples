@@ -26,7 +26,7 @@ let package = Package(
         .executable(name: "Cutaway", targets: ["Cutaway"])
     ],
     dependencies: [
-        .package(url: "https://github.com/nucleus-os/nucleus-sdk", from: "0.1.0")
+        .package(url: "https://github.com/nucleus-os/nucleus-sdk", from: "0.8.0")
     ],
     targets: [
         // The rooms: geometry, lights, animation and the orbit camera, with no GPU or UI code,
@@ -55,7 +55,10 @@ let package = Package(
                 .product(name: "Nucleus", package: "nucleus-sdk"),
                 .product(name: "NucleusFoundation", package: "nucleus-sdk"),
             ],
-            swiftSettings: gpuSettings),
+            swiftSettings: gpuSettings,
+            linkerSettings: [
+                .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path"], .when(platforms: [.macOS]))
+            ]),
         // Compiles CutawayRenderer's shader directory into its resource bundle.
         .plugin(name: "MetalLibraryPlugin", capability: .buildTool()),
 

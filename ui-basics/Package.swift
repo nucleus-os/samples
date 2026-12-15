@@ -11,14 +11,17 @@ let package = Package(
         .executable(name: "UIBasics", targets: ["UIBasics"])
     ],
     dependencies: [
-        .package(url: "https://github.com/nucleus-os/nucleus-sdk", from: "0.1.0")
+        .package(url: "https://github.com/nucleus-os/nucleus-sdk", from: "0.8.0")
     ],
     targets: [
         .executableTarget(
             name: "UIBasics",
             dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
             // Nucleus builds with C++ interoperability, which every module importing it shares.
-            swiftSettings: [.swiftLanguageMode(.v6), .interoperabilityMode(.Cxx)])
+            swiftSettings: [.swiftLanguageMode(.v6), .interoperabilityMode(.Cxx)],
+            linkerSettings: [
+                .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path"], .when(platforms: [.macOS]))
+            ])
     ],
     cxxLanguageStandard: .cxx20
 )
