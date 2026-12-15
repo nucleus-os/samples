@@ -29,6 +29,20 @@ survey and requires no server.
 
 The SDK's API documentation is at <https://nucleus-os.github.io/nucleus-sdk/>.
 
+## Verification
+
+[Native samples](https://github.com/nucleus-os/samples/actions/workflows/samples.yml)
+builds each supported package and runs its tests on Ubuntu 26.04 with
+Swift 6.4.3 and on macOS with Xcode 27.2. Pushes to main and pull
+requests use the SDK versions in the checked-in lockfiles.
+
+[Release discovery](https://github.com/nucleus-os/samples/actions/workflows/sdk-releases.yml)
+checks public SDK tags hourly and dispatches a separate run for each new
+binary-era version. It looks back 30 days to cover missed checks. These
+runs resolve the requested version in disposable checkouts and leave the
+tracked pins alone. Rerun a failed job from Actions or start Native samples
+manually with the exact version to test an older tag.
+
 Original code is licensed under [Apache 2.0](LICENSE). Cutaway's
 [asset inventory](cutaway/Sources/CutawayScene/resources/SOURCES) identifies
 the CC0 material and its sources.

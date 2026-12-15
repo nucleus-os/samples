@@ -1,0 +1,40 @@
+name: Check for published SDKs
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency: sdk-release-discovery
+
+jobs:
+  discover:
+    if: github.repository == 'nucleus-os/samples' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch one sample run per new public SDK tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Check an overlapping window so failed scans and delayed schedules
+          # cannot skip intervening releases. Asset tags have separate names.
+          since=$(date -u --date='30 days ago' +%FT%TZ)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/samples.yml/runs?event=workflow_dispatch&branch=main&per_page=100" \
+            --jq '.workflow_runs[].display_title' > "$RUNNER_TEMP/dispatched"
+          sdk=repos/nucleus-os/nucleus-sdk
+          gh api "$sdk/git/matching-refs/tags/0." \
+            --jq '.[] | select(.object.type == "tag") | [.ref, .object.sha] | @tsv' > "$RUNNER_TEMP/tags"
+          while read -r ref sha; do
+            version=${ref#refs/tags/}
+            [[ "$version" =~ ^0\.([0-9]+)\.0$ ]] || continue
+            (( BASH_REMATCH[1] >= 8 )) || continue
+            if grep -Fxq "SDK $version" "$RUNNER_TEMP/dispatched"; then continue; fi
+            published=$(gh api "$sdk/git/tags/$sha" --jq .tagger.date)
+            [[ "$published" > "$since" ]] || continue
+            gh workflow run samples.yml --repo "$GITHUB_REPOSITORY" --ref main -f version="$version"
+          done < "$RUNNER_TEMP/tags"

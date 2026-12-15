@@ -1,0 +1,53 @@
+name: Native samples
+run-name: "${{ inputs.version && format('SDK {0}', inputs.version) || github.event.pull_request.title || github.event.head_commit.message }}"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published Nucleus SDK version
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  samples:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Swift 6.4.3 and Linux SDK dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwayland-dev libvulkan-dev libxkbcommon-dev libfontconfig-dev libfreetype-dev libsystemd-dev zlib1g-dev
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://download.swift.org/swift-6.4.3-release/ubuntu2604/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-ubuntu26.04.tar.gz -o swift.tar.gz
+          echo "0e408a922a6f00955cbc61ef7a1c40cee3bdbbecb7d50b98ad9aa3b943045613  swift.tar.gz" | sha256sum --check
+          mkdir swift
+          tar -xzf swift.tar.gz -C swift --strip-components=1
+          echo "$RUNNER_TEMP/swift/usr/bin" >> "$GITHUB_PATH"
+      - name: Select Xcode 27.2 and Metal
+        if: runner.os == 'macOS'
+        run: |
+          export DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer
+          xcodebuild -version
+          if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+      - name: Build and test supported packages
+        env:
+          SDK_VERSION: ${{ inputs.version }}
+        run: bash .github/test-samples.sh
