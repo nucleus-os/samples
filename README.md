@@ -16,6 +16,31 @@ Swift package. Each sample is its own package; run it from its directory.
 | [`field-notes`](field-notes) | Search a virtual list, edit observations and import a bundled survey. Notes persist locally. | macOS, Linux |
 | [`cutaway`](cutaway) | Three cutaway rooms rendered by NucleusGPU inside a Nucleus window. | macOS |
 
+## Browser preview
+
+Pelagia, Orbit Studio and Field Notes also build for Chrome with hardware
+WebGPU. Use Linux x86_64 with Swift 6.4.3, Python 3.12+, Node.js, curl,
+GNU tar, xz and bubblewrap with user namespaces. The first build
+downloads and verifies the [experimental Web SDK](https://github.com/nucleus-os/nucleus/releases/tag/web-0.9.0-preview.1)
+and about 2.5 GB of compiler tools. Run from the repository root.
+
+```sh
+bash build-web.sh pelagia
+python3 -m http.server 8000 --bind 127.0.0.1 --directory web-sites
+```
+
+Open [Pelagia](http://127.0.0.1:8000/pelagia/). Substitute `orbit-studio`
+or `field-notes` in the command and URL. Omit the argument to build
+all three into a fresh `web-sites` directory. Move previous outputs
+aside before rebuilding. The browser workflow publishes these directories
+as a downloadable artifact. To deploy, serve each directory intact over
+HTTPS with the [SDK's MIME and caching rules](https://github.com/nucleus-os/nucleus/blob/web-0.9.0-preview.1/platforms/web/Package/README.md#deploy).
+Field Notes uses local browser storage. The isolated Orca check requires
+direct navigation to `/field-notes/#semantics`. Browser and accessibility
+qualification remains experimental.
+
+## Native applications
+
 A sample whose directory holds a `platforms` file builds only on the platforms it lists; the rest
 build everywhere the SDK does. On Linux, install the development packages the SDK's
 [README](https://github.com/nucleus-os/nucleus-sdk#readme) lists.

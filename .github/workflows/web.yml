@@ -1,0 +1,49 @@
+name: Browser samples
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/web.yml
+      - build-web.sh
+      - pelagia/**
+      - orbit-studio/**
+      - field-notes/**
+  pull_request:
+    paths:
+      - .github/workflows/web.yml
+      - build-web.sh
+      - pelagia/**
+      - orbit-studio/**
+      - field-notes/**
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the Linux build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap xz-utils
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://download.swift.org/swift-6.4.3-release/ubuntu2604/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-ubuntu26.04.tar.gz -o swift.tar.gz
+          echo "0e408a922a6f00955cbc61ef7a1c40cee3bdbbecb7d50b98ad9aa3b943045613  swift.tar.gz" | sha256sum --check
+          mkdir swift
+          tar -xzf swift.tar.gz -C swift --strip-components=1
+          rm swift.tar.gz
+          echo "$RUNNER_TEMP/swift/usr/bin" >> "$GITHUB_PATH"
+      - name: Build the static sites
+        run: bash build-web.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: browser-samples
+          path: web-sites/
+          if-no-files-found: error

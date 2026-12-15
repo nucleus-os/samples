@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nucleus-os/nucleus-sdk",
       "state" : {
-        "revision" : "63db4a870cf05dfb9b7f1f67aedb6321f401b8c1",
-        "version" : "0.8.0"
+        "revision" : "6ab7b27407103ac541c85ce13355ea4b7be08c80",
+        "version" : "0.9.0"
       }
     },
     {
