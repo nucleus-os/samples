@@ -19,6 +19,7 @@ Swift package. Each sample is its own package; run it from its directory.
 A sample whose directory holds a `platforms` file builds only on the platforms it lists; the rest
 build everywhere the SDK does. On Linux, install the development packages the SDK's
 [README](https://github.com/nucleus-os/nucleus-sdk#readme) lists.
+For SDK 0.8.0 also install `libdrm-dev` and `pkgconf` for the DRM headers.
 
 Run `swift run` inside a sample directory. macOS uses the SDK's prebuilt
 frameworks. Each command-line executable includes the runpath for the
