@@ -15,7 +15,10 @@ let package = Package(
             swiftSettings: [.interoperabilityMode(.Cxx)],
             linkerSettings: [
                 .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path"], .when(platforms: [.macOS]))
-            ])
+            ]),
+        .testTarget(
+            name: "FieldNotesTests", dependencies: ["FieldNotes"],
+            swiftSettings: [.interoperabilityMode(.Cxx)])
     ],
     cxxLanguageStandard: .cxx20
 )

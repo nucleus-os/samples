@@ -1,7 +1,11 @@
 import Foundation
 
 struct NotebookProvider: NotebookServices {
-    private let disk = NotebookDisk()
+    private let disk: NotebookDisk
+
+    init(directory: URL? = nil) {
+        disk = NotebookDisk(directory: directory)
+    }
 
     func restore() async throws -> String? { try await disk.restore() }
     func save(_ snapshot: String) async throws { try await disk.save(snapshot) }
@@ -15,7 +19,14 @@ struct NotebookProvider: NotebookServices {
 }
 
 private actor NotebookDisk {
+    let directory: URL?
+
+    init(directory: URL?) {
+        self.directory = directory
+    }
+
     private func location() throws -> URL {
+        if let directory { return directory.appendingPathComponent("observations.txt") }
         let root = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil,
             create: false)
