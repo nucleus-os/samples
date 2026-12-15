@@ -9,7 +9,7 @@
 
 public import CutawayScene
 internal import CutawayShaderTypes
-public import NucleusEngine
+public import NucleusGPU
 
 /// What one bake produced: the grid after each bounce, the shadow distances and the probes.
 public struct BakeResult: Sendable {

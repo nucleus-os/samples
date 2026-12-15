@@ -1,15 +1,15 @@
 # Cutaway
 
 Three cutaway rooms (a bathroom, a sauna and a kitchen) in a Nucleus window, rendered with
-the Nucleus engine on Metal 4. Cutaway is a Swift port of an earlier OpenGL project: comments
+NucleusGPU on Metal 4. Cutaway is a Swift port of an earlier OpenGL project: comments
 that mention "the reference" describe that project's behaviour, which the port keeps.
 
 It shows the pieces a Nucleus game is made of:
 
 - a Nucleus `App` that owns the window, run loop, input and HUD text;
-- an engine renderer drawing into an `ExternalImageView`, the view that composites a Metal
+- a renderer drawing into an `ExternalImageView`, the view that composites a Metal
   texture produced outside NucleusUI;
-- the engine's `EngineGPU` and `EngineGPUMetal` carrying a classic forward renderer, with a
+- `GPUCore` and `GPUMetal` carrying a classic forward renderer, with a
   light bake of shadow cubes, an irradiance grid and reflection probes.
 
 ## Requirements
@@ -47,7 +47,7 @@ overhead view and `0` returns home. Each room's own keys and clicks are handled 
   `MeshBuilder`; each frame a room reports placements, lights, translucent layers and its HUD
   line. It holds the orbit camera and the room assets, and has no GPU or UI code.
 - `CutawayShaderTypes`: the structures the Metal shaders share with Swift.
-- `CutawayRenderer`: the renderer, generic over the engine's GPU device, with its shaders in
+- `CutawayRenderer`: the renderer, generic over the GPU device, with its shaders in
   `shaders/cutaway`, compiled into a metallib by `MetalLibraryPlugin`.
 - `Cutaway`: the app, with a render thread paced by the viewport's frame callback.
 
@@ -70,4 +70,4 @@ shows each room unlit, in its vertex colours. Next, in order:
 4. **Interaction.** Picking with non-blocking readback, every click action, shadow refresh for
    movable objects, relights on light and day/night changes, and room switching.
 5. **Performance.** A camera benchmark of average frame rate and p95 frame time, and steady
-   frames that allocate nothing in the engine.
+   frames that allocate nothing in the renderer.

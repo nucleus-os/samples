@@ -3,7 +3,7 @@
 // sampled trilinearly with repeat (the shaders' constexpr samplers).
 
 public import CutawayScene
-public import NucleusEngine
+public import NucleusGPU
 internal import Foundation
 
 public enum CutawayRendererError: Error, Sendable, CustomStringConvertible {

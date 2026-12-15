@@ -7,7 +7,6 @@
 // Each target that applies the plugin has its own shader set: its directory, the header
 // directories its sources include, the library's name and its math mode.
 // - CutawayRenderer: shaders/cutaway → cutaway.metallib, with fast math.
-// The engine's own shaders compile as SwiftPM resources of the Nucleus SDK's EngineShaders.
 //
 // SwiftPM gives build-tool plugins no build configuration, so there is one compilation: -O3
 // plus line tables and recorded sources, so Xcode GPU frame captures show source in every build.

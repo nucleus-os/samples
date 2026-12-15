@@ -1,6 +1,6 @@
 internal import CutawayRenderer
 internal import CutawayScene
-internal import NucleusEngine
+internal import NucleusGPU
 internal import Metal
 internal import Nucleus
 internal import NucleusFoundation
@@ -30,7 +30,7 @@ private final class CutawayView: View {
       addSubview(hud)
     }
     requestFrames { [weak self] time in
-      self?.render(time.predictedPresentationNanoseconds)
+      self?.render(time.targetPresentationNanoseconds)
     }
   }
 

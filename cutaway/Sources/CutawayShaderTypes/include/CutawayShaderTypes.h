@@ -1,7 +1,6 @@
 // Every structure that both the Cutaway renderer (Swift) and its shaders (shaders/cutaway, MSL)
 // read: vertices, materials, per-draw transforms, the pass's view with its lights, and the bake
-// passes' parameters. One definition for both compilers, with each size asserted under both
-// (the pattern of the engine's EngineShaderTypes.h).
+// passes' parameters. One definition for both compilers, with each size asserted under both.
 //
 // The names follow the reference's GLSL, whose uniforms and fixed-function state these
 // structures carry.

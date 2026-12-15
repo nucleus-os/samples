@@ -76,7 +76,7 @@ final class SampleRootView: View {
     /// timed from its predicted presentation, so motion stays smooth across
     /// refresh rates.
     private func advance(to time: FrameTime) {
-        let now = time.predictedPresentationNanoseconds
+        let now = time.targetPresentationNanoseconds
         if let last = lastFrameNanoseconds, now > last {
             phase += Double(now - last) / 1_000_000_000 * speed
         }

@@ -12,7 +12,7 @@
 
 public import CutawayScene
 public import CutawayShaderTypes
-public import NucleusEngine
+public import NucleusGPU
 
 /// A pass of the bake, and which objects it draws (render.c's `objectInPass`).
 public enum BakePass: Sendable, Equatable {

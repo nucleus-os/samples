@@ -1,6 +1,6 @@
 public import CutawayScene
 internal import CutawayShaderTypes
-public import NucleusEngine
+public import NucleusGPU
 
 /// The interactive viewport's geometry pass. Uses the same uploaded room
 /// groups and vertex transforms as the material and bake passes.

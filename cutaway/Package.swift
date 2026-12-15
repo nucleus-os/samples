@@ -1,11 +1,11 @@
 // swift-tools-version: 6.4
-// Cutaway: three lit rooms in a Nucleus window, rendered with the Nucleus engine. It consumes
+// Cutaway: three lit rooms in a Nucleus window, rendered with NucleusGPU. It consumes
 // Nucleus the way any app does, through the published SDK package.
 
 import PackageDescription
 
 /// Swift 6 language mode, strict memory safety, lifetime-dependent (`~Escapable`) types, explicit
-/// import visibility, and warnings as errors: the Nucleus engine's own settings.
+/// import visibility, and warnings as errors: NucleusGPU's own settings.
 let settings: [SwiftSetting] = [
     .swiftLanguageMode(.v6),
     .strictMemorySafety(),
@@ -16,8 +16,8 @@ let settings: [SwiftSetting] = [
     .treatAllWarnings(as: .error),
 ]
 
-/// The engine builds with C++ interoperability, which every module importing it shares.
-let engineSettings = settings + [.interoperabilityMode(.Cxx)]
+/// NucleusGPU builds with C++ interoperability, which every module importing it shares.
+let gpuSettings = settings + [.interoperabilityMode(.Cxx)]
 
 let package = Package(
     name: "Cutaway",
@@ -37,25 +37,25 @@ let package = Package(
             swiftSettings: settings),
         // The structures the shaders share with the renderer.
         .target(name: "CutawayShaderTypes"),
-        // The renderer, generic over the engine's GPU device, with its shaders
+        // The renderer, generic over the GPU device, with its shaders
         // (shaders/cutaway → cutaway.metallib).
         .target(
             name: "CutawayRenderer",
             dependencies: [
                 "CutawayScene", "CutawayShaderTypes",
-                .product(name: "NucleusEngine", package: "nucleus-sdk"),
+                .product(name: "NucleusGPU", package: "nucleus-sdk"),
             ],
-            swiftSettings: engineSettings,
+            swiftSettings: gpuSettings,
             plugins: ["MetalLibraryPlugin"]),
         .executableTarget(
             name: "Cutaway",
             dependencies: [
                 "CutawayRenderer", "CutawayScene",
-                .product(name: "NucleusEngine", package: "nucleus-sdk"),
+                .product(name: "NucleusGPU", package: "nucleus-sdk"),
                 .product(name: "Nucleus", package: "nucleus-sdk"),
                 .product(name: "NucleusFoundation", package: "nucleus-sdk"),
             ],
-            swiftSettings: engineSettings),
+            swiftSettings: gpuSettings),
         // Compiles CutawayRenderer's shader directory into its resource bundle.
         .plugin(name: "MetalLibraryPlugin", capability: .buildTool()),
 
