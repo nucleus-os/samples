@@ -2,6 +2,26 @@ import Nucleus
 
 @MainActor
 final class Landscape: View {
+    private let viewport = ScrollView()
+    private let studio: Studio
+
+    init(effect: String) {
+        studio = Studio(effect: effect)
+        super.init()
+        viewport.documentView = studio
+        addSubview(viewport)
+    }
+    isolated deinit {}
+
+    override func layout() {
+        viewport.frame = bounds
+        studio.frame = Rect(origin: .zero, size: studio.documentSize(for: bounds.size))
+        viewport.clampScrollPosition()
+    }
+}
+
+@MainActor
+private final class Studio: View {
     let terrain: Terrain
     private let mark = Glyph(.mark, "Nucleus")
     private let brand = caption("Nucleus", 24, bold: true)
@@ -181,6 +201,12 @@ final class Landscape: View {
         var columns: Int { narrow ? 2 : 4 }
         var column: Double { (w - 2 * pad) / Double(columns) }
         var footer: Double { panelY + panelH + 28 }
+    }
+
+    func documentSize(for viewport: Size) -> Size {
+        let size = Size(width: max(340, viewport.width), height: max(694, viewport.height))
+        let grid = Grid(size)
+        return Size(width: size.width, height: grid.narrow ? max(size.height, grid.footer + 132) : size.height)
     }
 
     override func layout() {
