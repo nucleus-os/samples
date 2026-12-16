@@ -15,7 +15,6 @@ Swift package. Each sample is its own package; run it from its directory.
 | [`orbit-studio`](orbit-studio) | Design a radial print with a slider, guide rings, drag gestures and color palettes. | macOS, Linux |
 | [`field-notes`](field-notes) | Search a virtual list, edit observations and import a bundled survey. Notes persist locally. | macOS, Linux |
 | [`landscape`](landscape) | Animate SkSL terrain, drag a glass lens and adjust its blur. | Web preview |
-| [`cutaway`](cutaway) | Three cutaway rooms rendered by NucleusGPU inside a Nucleus window. | macOS |
 
 ## Browser preview
 
@@ -78,6 +77,4 @@ resolve the requested version in disposable checkouts and leave the
 tracked pins alone. Rerun a failed job from Actions or start Native samples
 manually with the exact version to test an older tag.
 
-Original code is licensed under [Apache 2.0](LICENSE). Cutaway's
-[asset inventory](cutaway/Sources/CutawayScene/resources/SOURCES) identifies
-the CC0 material and its sources.
+Original code is licensed under [Apache 2.0](LICENSE).
