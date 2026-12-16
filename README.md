@@ -62,10 +62,13 @@ builds each supported package and runs its tests on Ubuntu 26.04 with
 Swift 6.4.3 and on macOS with Xcode 27.2. Pushes to main and pull
 requests use the SDK versions in the checked-in lockfiles.
 
+The SDK repository runs the same workflow against these samples for each
+version it tags. The result is a check on that tag in
+[its Actions](https://github.com/nucleus-os/nucleus-sdk/actions/workflows/samples.yml).
 [Release discovery](https://github.com/nucleus-os/samples/actions/workflows/sdk-releases.yml)
-checks public SDK tags hourly and dispatches a separate run for each new
-binary-era version. It looks back 30 days to cover missed checks. These
-runs resolve the requested version in disposable checkouts and leave the
+reconciles hourly: it dispatches a run here for each binary-era version
+of the last 30 days that has none in either repository. These runs
+resolve the requested version in disposable checkouts and leave the
 tracked pins alone. Rerun a failed job from Actions or start Native samples
 manually with the exact version to test an older tag.
 

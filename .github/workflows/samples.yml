@@ -11,6 +11,17 @@ on:
         description: Published Nucleus SDK version
         required: true
         type: string
+  # The SDK repository calls this for each version it tags.
+  workflow_call:
+    inputs:
+      version:
+        description: Published Nucleus SDK version
+        required: true
+        type: string
+      samples:
+        description: The repository that holds these samples
+        default: nucleus-os/samples
+        type: string
 
 permissions:
   contents: read
@@ -26,6 +37,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          # A caller in another repository tests its version against these
+          # samples at main, where it found this workflow, not its own tree.
+          repository: ${{ inputs.samples || github.repository }}
+          ref: ${{ inputs.samples && 'main' || '' }}
           persist-credentials: false
       - name: Install Swift 6.4.3 and Linux SDK dependencies
         if: runner.os == 'Linux'

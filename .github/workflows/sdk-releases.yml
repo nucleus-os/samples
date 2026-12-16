@@ -1,4 +1,8 @@
 name: Check for published SDKs
+
+# The SDK repository starts a sample run for each version as it tags it, by
+# calling the Native samples workflow. This is the reconciliation: a version
+# whose run never started there gets one here.
 on:
   schedule:
     - cron: '17 * * * *'
@@ -16,7 +20,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
-      - name: Dispatch one sample run per new public SDK tag
+      - name: Dispatch one sample run per public SDK tag that has none
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -24,9 +28,13 @@ jobs:
           # Check an overlapping window so failed scans and delayed schedules
           # cannot skip intervening releases. Asset tags have separate names.
           since=$(date -u --date='30 days ago' +%FT%TZ)
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/samples.yml/runs?event=workflow_dispatch&branch=main&per_page=100" \
-            --jq '.workflow_runs[].display_title' > "$RUNNER_TEMP/dispatched"
           sdk=repos/nucleus-os/nucleus-sdk
+          # A version's run is named for it wherever it ran: in the SDK
+          # repository when it tagged the version, or dispatched here.
+          gh api --paginate "$sdk/actions/workflows/samples.yml/runs?per_page=100" \
+            --jq '.workflow_runs[].display_title' > "$RUNNER_TEMP/dispatched"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/samples.yml/runs?event=workflow_dispatch&branch=main&per_page=100" \
+            --jq '.workflow_runs[].display_title' >> "$RUNNER_TEMP/dispatched"
           gh api "$sdk/git/matching-refs/tags/0." \
             --jq '.[] | select(.object.type == "tag") | [.ref, .object.sha] | @tsv' > "$RUNNER_TEMP/tags"
           while read -r ref sha; do
