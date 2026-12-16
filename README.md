@@ -40,9 +40,9 @@ Field Notes uses local browser storage. The isolated Orca check requires
 direct navigation to `/field-notes/#semantics`. Browser and accessibility
 qualification remains experimental.
 
-Landscape uses Shader and BackdropView from Web preview 2. Its 0.9.0
-manifest selects the experimental browser slice. The native 0.9.0
-package lacks these APIs. Use `bash build-web.sh landscape` and open
+Landscape uses Shader and BackdropView from Web preview 2. Its SwiftPM
+lockfile pins 0.9.0 for the same builder as the other browser samples.
+Native SDK 0.9.0 lacks these APIs. Use `bash build-web.sh landscape` and open
 [Landscape](http://127.0.0.1:8000/landscape/) with the server above.
 
 ## Native applications
