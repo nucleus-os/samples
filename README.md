@@ -49,7 +49,7 @@ Native SDK 0.9.0 lacks these APIs. Use `bash build-web.sh landscape` and open
 A sample whose directory holds a `platforms` file builds only on the platforms it lists; the rest
 build everywhere the SDK does. On Linux, install the development packages the SDK's
 [README](https://github.com/nucleus-os/nucleus-sdk#readme) lists.
-For SDK 0.8.0 also install `libdrm-dev` and `pkgconf` for the DRM headers.
+Also install `libdrm-dev`, `libgbm-dev` and `pkgconf` for Linux window presentation.
 
 Run `swift run` inside a sample directory. macOS uses the SDK's prebuilt
 frameworks. Each command-line executable includes the runpath for the
