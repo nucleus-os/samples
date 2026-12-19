@@ -39,7 +39,7 @@ jobs:
             --jq '.[] | select(.object.type == "tag") | [.ref, .object.sha] | @tsv' > "$RUNNER_TEMP/tags"
           while read -r ref sha; do
             version=${ref#refs/tags/}
-            [[ "$version" =~ ^0\.([0-9]+)\.0$ ]] || continue
+            [[ "$version" =~ ^0\.([0-9]+)\.[0-9]+$ ]] || continue
             (( BASH_REMATCH[1] >= 8 )) || continue
             if grep -Fxq "SDK $version" "$RUNNER_TEMP/dispatched"; then continue; fi
             published=$(gh api "$sdk/git/tags/$sha" --jq .tagger.date)

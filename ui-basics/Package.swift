@@ -11,7 +11,7 @@ let package = Package(
         .executable(name: "UIBasics", targets: ["UIBasics"])
     ],
     dependencies: [
-        .package(url: "https://github.com/nucleus-os/nucleus-sdk", from: "0.8.0")
+        .package(url: "https://github.com/nucleus-os/nucleus-sdk", .upToNextMinor(from: "0.40.0"))
     ],
     targets: [
         .executableTarget(

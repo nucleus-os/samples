@@ -18,10 +18,12 @@ for manifest in */Package.swift; do
     cd "$dir"
     version=${SDK_VERSION:-$(jq -er '.pins[] | select(.identity == "nucleus-sdk").state.version' Package.resolved)}
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-    swift package resolve
     if [[ -n "${SDK_VERSION:-}" ]]; then
-      swift package resolve nucleus-sdk --version "$version"
+      # A sample's requirement can stop before a breaking version. A run for
+      # one version tests it anyway, in a checkout nobody keeps.
+      sed -i.bak -E "/nucleus-sdk\"/s/(\.upToNextMinor\(from: \"[^\"]*\"\)|from: \"[^\"]*\")/exact: \"$version\"/" Package.swift
     fi
+    swift package resolve
     jq -e --arg version "$version" 'any(.pins[]; .identity == "nucleus-sdk" and .state.version == $version)' Package.resolved
     echo "Building $dir with Nucleus SDK $version"
     swift build --disable-automatic-resolution

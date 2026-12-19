@@ -21,7 +21,6 @@ final class OrbitStudio: View {
     private let guides = Toggle(isOn: true)
     private let colors = Button(title: " Next palette")
     private let reset = Button(title: " Reset")
-    private let buttons = StackView(axis: .horizontal, spacing: 10, distribution: .fillEqually)
 
     override init() {
         super.init()
@@ -35,9 +34,7 @@ final class OrbitStudio: View {
         slider.value = 18
         slider.accessibilityLabel = "Petals"
         guides.accessibilityLabel = "Guide rings"
-        buttons.addArrangedSubview(colors)
-        buttons.addArrangedSubview(reset)
-        for view: View in [art, title, eyebrow, density, rings, slider, guides, buttons, status] {
+        for view: View in [art, title, eyebrow, density, rings, slider, guides, colors, reset, status] {
             addSubview(view)
         }
         slider.onChange { [weak self] _ in self?.refresh() }
@@ -84,7 +81,9 @@ final class OrbitStudio: View {
         slider.frame = Rect(x: x, y: y + 168, width: panel, height: 26)
         rings.frame = Rect(x: x, y: y + 216, width: panel - 46, height: 24)
         guides.frame = Rect(x: x + panel - 38, y: y + 216, width: 38, height: 22)
-        buttons.frame = Rect(x: x, y: y + 278, width: panel, height: 46)
+        let button = (panel - 10) / 2
+        colors.frame = Rect(x: x, y: y + 278, width: button, height: 46)
+        reset.frame = Rect(x: x + button + 10, y: y + 278, width: button, height: 46)
     }
 }
 
