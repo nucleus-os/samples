@@ -39,9 +39,10 @@ Field Notes uses local browser storage. The isolated Orca check requires
 direct navigation to `/field-notes/#semantics`. Browser and accessibility
 qualification remains experimental.
 
-Landscape uses Shader and BackdropView from Web preview 2. Its SwiftPM
-lockfile pins 0.9.0 for the same builder as the other browser samples.
-Native SDK 0.9.0 lacks these APIs. Use `bash build-web.sh landscape` and open
+The Web SDK keeps a number of its own, 0.9.0, which `build-web.sh` names in
+the copy of each sample it builds. The requirement in each `Package.swift` is
+the native SDK's. Landscape uses Shader and BackdropView from Web preview 2.
+Use `bash build-web.sh landscape` and open
 [Landscape](http://127.0.0.1:8000/landscape/) with the server above.
 
 ## Native applications
@@ -71,7 +72,7 @@ The SDK repository runs the same workflow against these samples for each
 version it tags. The result is a check on that tag in
 [its Actions](https://github.com/nucleus-os/nucleus-sdk/actions/workflows/samples.yml).
 [Release discovery](https://github.com/nucleus-os/samples/actions/workflows/sdk-releases.yml)
-reconciles hourly: it dispatches a run here for each binary-era version
+reconciles hourly: it dispatches a run here for each version
 of the last 30 days that has none in either repository. These runs
 resolve the requested version in disposable checkouts and leave the
 tracked pins alone. Rerun a failed job from Actions or start Native samples

@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           # Check an overlapping window so failed scans and delayed schedules
-          # cannot skip intervening releases. Asset tags have separate names.
+          # cannot skip intervening releases.
           since=$(date -u --date='30 days ago' +%FT%TZ)
           sdk=repos/nucleus-os/nucleus-sdk
           # A version's run is named for it wherever it ran: in the SDK
@@ -39,8 +39,7 @@ jobs:
             --jq '.[] | select(.object.type == "tag") | [.ref, .object.sha] | @tsv' > "$RUNNER_TEMP/tags"
           while read -r ref sha; do
             version=${ref#refs/tags/}
-            [[ "$version" =~ ^0\.([0-9]+)\.[0-9]+$ ]] || continue
-            (( BASH_REMATCH[1] >= 8 )) || continue
+            [[ "$version" =~ ^0\.[0-9]+\.[0-9]+$ ]] || continue
             if grep -Fxq "SDK $version" "$RUNNER_TEMP/dispatched"; then continue; fi
             published=$(gh api "$sdk/git/tags/$sha" --jq .tagger.date)
             [[ "$published" > "$since" ]] || continue

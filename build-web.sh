@@ -23,9 +23,16 @@ if [[ ! -f "$cache/$archive" ]]; then
 fi
 (cd "$cache" && echo "$sha256  $archive" | sha256sum --check)
 tar -xzf "$cache/$archive" -C "$work"
+# The browser builder accepts only the SDK number it was made for. It reads the
+# requirement and fetches no native package, so a copy of each sample names
+# that number and the sample keeps its native one.
 for sample in "${samples[@]}"; do
   (
-    cd "$root/$sample"
+    mkdir -p "$work/samples"
+    cp -R "$root/$sample" "$work/samples/$sample"
+    cd "$work/samples/$sample"
+    rm -rf .build Package.resolved
+    sed -i -E '/nucleus-sdk"/s/(\.upToNextMinor\(from: "[^"]*"\)|from: "[^"]*")/exact: "0.9.0"/' Package.swift
     python3 "$work/build.py" --cache "$cache" --output "$output/$sample"
     echo "Built $output/$sample/"
   )
