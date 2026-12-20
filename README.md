@@ -52,10 +52,9 @@ build everywhere the SDK does. On Linux, install the development packages the SD
 [README](https://github.com/nucleus-os/nucleus-sdk#readme) lists.
 Also install `libdrm-dev`, `libgbm-dev` and `pkgconf` for Linux window presentation.
 
-Run `swift run` inside a sample directory. macOS uses the SDK's prebuilt
-frameworks. Each command-line executable includes the runpath for the
-frameworks SwiftPM places beside it. Linux builds the Swift targets from
-source. Field Notes stores its entries under `NucleusFieldNotesSample`
+Run `swift run` inside a sample directory. The SDK is prebuilt for macOS
+and Linux, so only the sample compiles, and its executable contains the
+parts of Nucleus it uses. Field Notes stores its entries under `NucleusFieldNotesSample`
 in the user's application support directory. Import reads the packaged
 survey and requires no server.
 

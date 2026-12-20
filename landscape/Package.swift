@@ -12,10 +12,7 @@ let package = Package(
             name: "Landscape",
             dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
             resources: [.copy("Terrain.sksl")],
-            swiftSettings: [.interoperabilityMode(.Cxx)],
-            linkerSettings: [
-                .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path"], .when(platforms: [.macOS]))
-            ])
+            swiftSettings: [.interoperabilityMode(.Cxx)])
     ],
     cxxLanguageStandard: .cxx20
 )

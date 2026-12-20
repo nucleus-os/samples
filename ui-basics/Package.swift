@@ -18,10 +18,7 @@ let package = Package(
             name: "UIBasics",
             dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
             // Nucleus builds with C++ interoperability, which every module importing it shares.
-            swiftSettings: [.swiftLanguageMode(.v6), .interoperabilityMode(.Cxx)],
-            linkerSettings: [
-                .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path"], .when(platforms: [.macOS]))
-            ])
+            swiftSettings: [.swiftLanguageMode(.v6), .interoperabilityMode(.Cxx)])
     ],
     cxxLanguageStandard: .cxx20
 )

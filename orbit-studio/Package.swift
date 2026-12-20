@@ -11,10 +11,7 @@ let package = Package(
         .executableTarget(
             name: "OrbitStudio",
             dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
-            swiftSettings: [.interoperabilityMode(.Cxx)],
-            linkerSettings: [
-                .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path"], .when(platforms: [.macOS]))
-            ])
+            swiftSettings: [.interoperabilityMode(.Cxx)])
     ],
     cxxLanguageStandard: .cxx20
 )

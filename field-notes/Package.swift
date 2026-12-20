@@ -12,10 +12,7 @@ let package = Package(
             name: "FieldNotes",
             dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
             resources: [.copy("survey.txt")],
-            swiftSettings: [.interoperabilityMode(.Cxx)],
-            linkerSettings: [
-                .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path"], .when(platforms: [.macOS]))
-            ]),
+            swiftSettings: [.interoperabilityMode(.Cxx)]),
         .testTarget(
             name: "FieldNotesTests", dependencies: ["FieldNotes"],
             swiftSettings: [.interoperabilityMode(.Cxx)])

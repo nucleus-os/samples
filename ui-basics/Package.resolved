@@ -1,22 +1,13 @@
 {
-  "originHash" : "d24d93b044b49a2881799b2dbe5adeb532d9bc70cd12e8b8026dc065c0ef2f23",
+  "originHash" : "e3ec5797423fe9bae0575a8d0946759784d570475931e7b5f56a2bb9c7f44b67",
   "pins" : [
     {
       "identity" : "nucleus-sdk",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nucleus-os/nucleus-sdk",
       "state" : {
-        "revision" : "c2f0ec6b8979a885053fb383c51780280d3eba77",
+        "revision" : "2b342b6b7205b7bd3f5e981780973e74164afda5",
         "version" : "0.0.1"
-      }
-    },
-    {
-      "identity" : "swift-system",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-system.git",
-      "state" : {
-        "revision" : "97add3185a407c9c2a8b5a09578c49bda2706dba",
-        "version" : "1.9.1"
       }
     }
   ],
