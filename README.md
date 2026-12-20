@@ -19,7 +19,7 @@ Swift package. Each sample is its own package; run it from its directory.
 ## Browser preview
 
 Landscape, Pelagia, Orbit Studio and Field Notes build for Chrome with hardware
-WebGPU. Use Linux x86_64 with Swift 6.4.3, Python 3.12+, Node.js, curl,
+WebGPU. Use Linux x86_64 with Swift 6.4.4, Python 3.12+, Node.js, curl,
 GNU tar, xz and bubblewrap with user namespaces. The first build
 downloads and verifies the [experimental Web SDK](https://github.com/nucleus-os/nucleus/releases/tag/web-0.9.0-preview.2)
 and about 2.5 GB of compiler tools. Run from the repository root.
