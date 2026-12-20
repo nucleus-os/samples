@@ -64,7 +64,7 @@ The SDK's API documentation is at <https://nucleus-os.github.io/nucleus-sdk/>.
 
 [Native samples](https://github.com/nucleus-os/samples/actions/workflows/samples.yml)
 builds each supported package and runs its tests on Ubuntu 26.04 with
-Swift 6.4.3 and on macOS with Xcode 27.2. Pushes to main and pull
+Swift 6.4.4 and on macOS with Xcode 27.3. Pushes to main and pull
 requests use the SDK versions in the checked-in lockfiles.
 
 The SDK repository runs the same workflow against these samples for each
