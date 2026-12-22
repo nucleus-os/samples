@@ -5,14 +5,12 @@ let package = Package(
     name: "Landscape",
     platforms: [.macOS("27")],
     dependencies: [
-        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.2")
+        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.3")
     ],
     targets: [
         .executableTarget(
             name: "Landscape",
             dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
-            resources: [.copy("Terrain.sksl")],
-            swiftSettings: [.interoperabilityMode(.Cxx)])
-    ],
-    cxxLanguageStandard: .cxx20
+            resources: [.copy("Terrain.sksl")])
+    ]
 )

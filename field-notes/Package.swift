@@ -5,17 +5,13 @@ let package = Package(
     name: "FieldNotes",
     platforms: [.macOS("27")],
     dependencies: [
-        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.2")
+        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.3")
     ],
     targets: [
         .executableTarget(
             name: "FieldNotes",
             dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
-            resources: [.copy("survey.txt")],
-            swiftSettings: [.interoperabilityMode(.Cxx)]),
-        .testTarget(
-            name: "FieldNotesTests", dependencies: ["FieldNotes"],
-            swiftSettings: [.interoperabilityMode(.Cxx)])
-    ],
-    cxxLanguageStandard: .cxx20
+            resources: [.copy("survey.txt")]),
+        .testTarget(name: "FieldNotesTests", dependencies: ["FieldNotes"])
+    ]
 )

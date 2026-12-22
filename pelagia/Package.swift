@@ -5,13 +5,11 @@ let package = Package(
     name: "Pelagia",
     platforms: [.macOS("27")],
     dependencies: [
-        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.2")
+        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.3")
     ],
     targets: [
         .executableTarget(
             name: "Pelagia",
-            dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
-            swiftSettings: [.interoperabilityMode(.Cxx)])
-    ],
-    cxxLanguageStandard: .cxx20
+            dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")])
+    ]
 )

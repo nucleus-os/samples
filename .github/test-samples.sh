@@ -17,7 +17,8 @@ for manifest in */Package.swift; do
   (
     cd "$dir"
     version=${SDK_VERSION:-$(jq -er '.pins[] | select(.identity == "nucleus-sdk").state.version' Package.resolved)}
-    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+    # A version, or a preview of one such as 0.0.4-gestures.1.
+    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z-]+\.[0-9]+)?$ ]]
     if [[ -n "${SDK_VERSION:-}" ]]; then
       # A sample's requirement can stop before a breaking version. A run for
       # one version tests it anyway, in a checkout nobody keeps.
