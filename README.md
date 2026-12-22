@@ -19,6 +19,8 @@ Swift package. Each sample is its own package; run it from its directory.
 
 ## Web
 
+Try them at <https://nucleus-os.github.io/samples/>, or build them yourself.
+
 Landscape, Pelagia, Orbit Studio and Field Notes build for Chrome with hardware
 WebGPU. Use Linux x86_64 with Swift 6.4.4, Python 3.12+, Node.js, curl,
 GNU tar, xz and bubblewrap with user namespaces. Install the [Nucleus CLI](https://github.com/nucleus-os/cli)
@@ -33,9 +35,12 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web-sites
 Open [Pelagia](http://127.0.0.1:8000/pelagia/). Substitute `landscape`, `orbit-studio`
 or `field-notes` in the command and URL. Omit the argument to build
 all four into a fresh `web-sites` directory. Move previous outputs
-aside before rebuilding. The browser workflow publishes these directories
-as a downloadable artifact. To deploy, serve each directory intact over
-HTTPS with the [SDK's MIME and caching rules](https://github.com/nucleus-os/nucleus/blob/sdk-0.0.2/platforms/web/Package/README.md#deploy).
+aside before rebuilding. The [browser workflow](.github/workflows/web.yml)
+builds them for each change and publishes `main` to GitHub Pages with the
+landing page in [`site`](site). It keeps the previous build's files so that
+a recently cached page still loads. To host them elsewhere, serve each
+directory intact over HTTPS with the
+[SDK's MIME and caching rules](https://github.com/nucleus-os/nucleus/blob/sdk-0.0.2/platforms/web/Package/README.md#deploy).
 Field Notes uses local browser storage. The isolated Orca check requires
 direct navigation to `/field-notes/#semantics`. Browser and accessibility
 qualification remains experimental.

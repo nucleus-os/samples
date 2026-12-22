@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Nucleus applications written in Swift, running in the browser with WebAssembly and WebGPU.">
+<title>Nucleus samples</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --page: #f6f6f9; --card: #fff; --text: #17171f; --quiet: #5a5a6b; --line: #dedee7 }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #101014; --card: #1a1a21; --text: #f1f1f6; --quiet: #a5a5b6; --line: #2d2d38 }
+  }
+  * { box-sizing: border-box }
+  body { margin: 0 auto; max-width: 64rem; padding: 3.5rem 1.25rem; background: var(--page); color: var(--text); font: 1rem/1.55 system-ui, sans-serif }
+  h1 { margin: 0 0 .5rem; font-size: 2.25rem; line-height: 1.15; letter-spacing: -.02em }
+  p { margin: 0 0 .75rem; max-width: 42rem }
+  .quiet, footer { color: var(--quiet) }
+  a { color: inherit }
+  #unsupported { padding: .75rem 1rem; border: 1px solid #d08a1d; border-radius: .5rem }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; margin: 2rem 0; padding: 0; list-style: none }
+  li a { display: block; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); text-decoration: none }
+  li a:hover { border-color: var(--quiet) }
+  a:focus-visible { outline: 3px solid #4b7bff; outline-offset: 3px }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #101014 }
+  h2 { margin: 1rem 1rem .25rem; font-size: 1.125rem }
+  li p { margin: 0 1rem 1rem; color: var(--quiet) }
+</style>
+<h1>Nucleus samples</h1>
+<p>Applications written in Swift with <a href="https://github.com/nucleus-os/nucleus">Nucleus</a>, running here with WebAssembly and WebGPU.</p>
+<p class="quiet">These are experimental. They need desktop Chrome with hardware WebGPU, and each downloads about 5 MB.</p>
+<p id="unsupported" role="status" hidden>This browser does not offer WebGPU, so the samples will not run in it.</p>
+<main>
+  <ul>
+    <li><a href="landscape/"><img src="images/landscape.webp" width="1280" height="800" alt=""><h2>Landscape</h2><p>Animated terrain. Drag a glass lens across it and adjust its blur.</p></a></li>
+    <li><a href="pelagia/"><img src="images/pelagia.webp" width="1280" height="800" alt=""><h2>Pelagia</h2><p>Guide a school of jellyfish with the pointer and change the underwater palette.</p></a></li>
+    <li><a href="orbit-studio/"><img src="images/orbit-studio.webp" width="1280" height="800" alt=""><h2>Orbit Studio</h2><p>Design a radial print with a slider, guide rings, drag gestures and color palettes.</p></a></li>
+    <li><a href="field-notes/"><img src="images/field-notes.webp" width="1280" height="800" alt=""><h2>Field Notes</h2><p>Search and edit observations. Notes stay in this browser.</p></a></li>
+  </ul>
+</main>
+<footer><a href="https://github.com/nucleus-os/samples">Source code</a></footer>
+<script>document.getElementById("unsupported").hidden = !!navigator.gpu</script>
+</html>

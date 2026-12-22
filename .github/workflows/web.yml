@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - .github/workflows/web.yml
+      - .github/assemble-site.sh
+      - site/**
       - build-web.sh
       - pelagia/**
       - orbit-studio/**
@@ -14,6 +16,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/web.yml
+      - .github/assemble-site.sh
+      - site/**
       - build-web.sh
       - pelagia/**
       - orbit-studio/**
@@ -59,3 +63,33 @@ jobs:
           name: browser-samples
           path: web-sites/
           if-no-files-found: error
+
+  # Publishes main at https://nucleus-os.github.io/samples/.
+  deploy:
+    needs: web
+    if: github.repository == 'nucleus-os/samples' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: browser-samples
+          path: web-sites
+      - name: Assemble the site
+        run: bash .github/assemble-site.sh web-sites "$RUNNER_TEMP/site" https://nucleus-os.github.io/samples
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
