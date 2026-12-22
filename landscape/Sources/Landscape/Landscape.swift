@@ -227,9 +227,8 @@ private final class Studio: View {
         let tx = pad + (g.narrow ? 20 : 34)
         chapter.placeBaseline(at: cy - (g.narrow ? 28 : 42), x: tx, width: 145)
         title.font = .systemFont(ofSize: g.narrow ? 32 : 52, weight: .bold)
-        // The reference's large text blob places its origin at the top
-        // of the shaped run. The mobile label uses a baseline instead.
-        title.placeBaseline(at: cy + (g.narrow ? 9 : 57), x: tx, width: end - tx - 72)
+        // Center the capitals on the scene buttons.
+        title.placeBaseline(at: cy + (g.narrow ? 9 : 18), x: tx, width: end - tx - 72)
         previous.frame = Rect(x: end - 70, y: cy - 21, width: 42, height: 42)
         next.frame = Rect(x: end - 21, y: cy - 21, width: 42, height: 42)
 
