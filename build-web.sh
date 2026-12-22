@@ -32,7 +32,7 @@ for sample in "${samples[@]}"; do
     cp -R "$root/$sample" "$work/samples/$sample"
     cd "$work/samples/$sample"
     rm -rf .build Package.resolved
-    sed -i -E '/nucleus-sdk"/s/(\.upToNextMinor\(from: "[^"]*"\)|from: "[^"]*")/exact: "0.9.0"/' Package.swift
+    sed -i -E '/nucleus-sdk"/s/exact: "[^"]*"/exact: "0.9.0"/' Package.swift
     python3 "$work/build.py" --cache "$cache" --output "$output/$sample"
     echo "Built $output/$sample/"
   )

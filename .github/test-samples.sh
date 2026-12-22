@@ -21,7 +21,7 @@ for manifest in */Package.swift; do
     if [[ -n "${SDK_VERSION:-}" ]]; then
       # A sample's requirement can stop before a breaking version. A run for
       # one version tests it anyway, in a checkout nobody keeps.
-      sed -i.bak -E "/nucleus-sdk\"/s/(\.upToNextMinor\(from: \"[^\"]*\"\)|from: \"[^\"]*\")/exact: \"$version\"/" Package.swift
+      sed -i.bak -E "/nucleus-sdk\"/s/exact: \"[^\"]*\"/exact: \"$version\"/" Package.swift
     fi
     swift package resolve
     jq -e --arg version "$version" 'any(.pins[]; .identity == "nucleus-sdk" and .state.version == $version)' Package.resolved
