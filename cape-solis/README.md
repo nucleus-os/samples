@@ -1,0 +1,42 @@
+# Cape Solis
+
+Explore the lighthouse loop at sunset. Select **Nightfall** to bring out the
+stars and the sweeping lighthouse beam. Scroll through the seven waypoints
+and enter a trail note of up to 64 characters. Clear the field to erase it.
+
+The boat, water and beam animate on separate layers. Two retained views
+crossfade between skies. Rotate the phone or resize the window to move the
+route beside the illustration. The note field moves above the keyboard.
+
+## Desktop
+
+Use Swift 6.4.4 and the [native prerequisites](../README.md#native-applications).
+From this directory, run
+
+```sh
+swift package resolve
+swift test
+swift run
+```
+
+## Android
+
+On Linux x86_64, install [the Nucleus CLI](https://github.com/nucleus-os/cli),
+Swift 6.4.4 and JDK 17. Resolve the same SDK as the desktop build, then
+install the matching Android tools and build the debug APK.
+
+```sh
+swift package resolve
+nucleus doctor --platform android --yes
+nucleus build --platform android --json
+```
+
+To launch on an authorized Android 17 arm64 device, use its ADB serial.
+
+```sh
+nucleus run --platform android --device SERIAL
+```
+
+The note stays in the app’s private files on Android or in
+`CapeSolis/trail-note.txt` under the user’s application support directory
+on desktop. The sample stores the note as plain text and uses no server.

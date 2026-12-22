@@ -1,0 +1,5 @@
+{
+  "applicationId": "dev.nucleus.samples.capesolis",
+  "target": "CapeSolis",
+  "entry": "CapeSolisApp"
+}

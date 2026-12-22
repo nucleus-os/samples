@@ -66,3 +66,25 @@ jobs:
         env:
           SDK_VERSION: ${{ inputs.version }}
         run: bash .github/test-samples.sh
+      - name: Check out the verified CLI installer
+        if: runner.os == 'Linux'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: nucleus-os/cli
+          ref: d7e41a411fc074feebc774215715d04d1bba5568
+          path: .cli
+          persist-credentials: false
+      - name: Install the published Nucleus CLI
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .cli/install.sh
+      - name: Build Cape Solis for Android from the same SDK pin
+        if: runner.os == 'Linux'
+        working-directory: cape-solis
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$HOME/.nucleus/bin:$JAVA_HOME/bin:$PATH"
+          nucleus --version --json
+          nucleus doctor --platform android --yes
+          nucleus build --platform android --json

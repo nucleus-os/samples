@@ -10,6 +10,7 @@ Swift package. Each sample is its own package; run it from its directory.
 
 | Sample | What it shows | Platforms |
 |---|---|---|
+| [`cape-solis`](cape-solis) | Explore an animated coastline, switch between sunset and nightfall, and save a trail note. | macOS, Linux, Android |
 | [`ui-basics`](ui-basics) | A NucleusUI window: text, controls, scrolling, animation and gestures. | macOS, Linux |
 | [`pelagia`](pelagia) | Guide a school of jellyfish with the pointer. Pause playback or change the underwater palette. | macOS, Linux |
 | [`orbit-studio`](orbit-studio) | Design a radial print with a slider, guide rings, drag gestures and color palettes. | macOS, Linux |
@@ -65,7 +66,9 @@ The SDK's API documentation is at <https://nucleus-os.github.io/nucleus-sdk/>.
 [Native samples](https://github.com/nucleus-os/samples/actions/workflows/samples.yml)
 builds each supported package and runs its tests on Ubuntu 26.04 with
 Swift 6.4.4 and on macOS with Xcode 27.3. Pushes to main and pull
-requests use the SDK versions in the checked-in lockfiles.
+requests use each sample's exact SDK requirement and checked-in lockfile.
+Linux also builds the [Cape Solis Android APK](cape-solis#android) with
+the published Nucleus CLI and the same SDK version.
 
 The SDK repository runs the same workflow against these samples for each
 version it tags. The result is a check on that tag in
