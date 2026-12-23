@@ -10,11 +10,11 @@ Swift package. Each sample is its own package; run it from its directory.
 
 | Sample | What it shows | Platforms |
 |---|---|---|
-| [`cape-solis`](cape-solis) | Explore an animated coastline, switch between sunset and nightfall, and save a trail note. | macOS, Linux, Android |
-| [`ui-basics`](ui-basics) | A NucleusUI window: text, controls, scrolling, animation and gestures. | macOS, Linux |
-| [`pelagia`](pelagia) | Guide a school of jellyfish with the pointer. Pause playback or change the underwater palette. | macOS, Linux, Web |
-| [`orbit-studio`](orbit-studio) | Design a radial print with a slider, guide rings, drag gestures and color palettes. | macOS, Linux, Web |
-| [`field-notes`](field-notes) | Search a virtual list, edit observations and import a bundled survey. Notes persist locally. | macOS, Linux, Web |
+| [`cape-solis`](cape-solis) | Explore an animated coastline, switch between sunset and nightfall, and save a trail note. | macOS, Linux, Windows, Android |
+| [`ui-basics`](ui-basics) | A NucleusUI window: text, controls, scrolling, animation and gestures. | macOS, Linux, Windows |
+| [`pelagia`](pelagia) | Guide a school of jellyfish with the pointer. Pause playback or change the underwater palette. | macOS, Linux, Windows, Web |
+| [`orbit-studio`](orbit-studio) | Design a radial print with a slider, guide rings, drag gestures and color palettes. | macOS, Linux, Windows, Web |
+| [`field-notes`](field-notes) | Search a virtual list, edit observations and import a bundled survey. Notes persist locally. | macOS, Linux, Windows, Web |
 | [`landscape`](landscape) | Animate SkSL terrain, drag a glass lens and adjust its blur. | Web |
 
 ## Web
