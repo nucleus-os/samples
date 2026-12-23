@@ -40,7 +40,7 @@ builds them for each change and publishes `main` to GitHub Pages with the
 landing page in [`site`](site). It keeps the previous build's files so that
 a recently cached page still loads. To host them elsewhere, serve each
 directory intact over HTTPS with the
-[SDK's MIME and caching rules](https://github.com/nucleus-os/nucleus/blob/sdk-0.0.4/platforms/web/Package/README.md#deploy).
+[SDK's MIME and caching rules](https://github.com/nucleus-os/nucleus/blob/sdk-0.0.5/platforms/web/Package/README.md#deploy).
 Field Notes uses local browser storage. The isolated Orca check requires
 direct navigation to `/field-notes/#semantics`. Browser and accessibility
 qualification remains experimental.
@@ -69,6 +69,12 @@ parts of Nucleus it uses. Field Notes stores its entries under `NucleusFieldNote
 in the user's application support directory. Import reads the packaged
 survey and requires no server.
 
+With the [Nucleus CLI](https://github.com/nucleus-os/cli) v0.0.3 or later,
+run `nucleus run` inside a resolved desktop package. To capture the first
+presented frame and exit, use `nucleus run --check --capture first.png --json`
+with a new output path. Linux developers can also run Cape Solis with
+[Proton](https://github.com/nucleus-os/cli#run-windows-applications-on-linux).
+
 The SDK's API documentation is at <https://nucleus-os.github.io/nucleus-sdk/>.
 
 ## Verification
@@ -79,8 +85,9 @@ Windows Server 2025 with Swift 6.4.4, and on macOS with Xcode 27.3.
 The Windows job checks compilation, linking and tests without opening a
 window. Pushes to main and pull requests use each sample's exact SDK
 requirement and checked-in lockfile.
-Linux also builds the [Cape Solis Android APK](cape-solis#android) with
-the published Nucleus CLI and the same SDK version.
+Each desktop host builds Cape Solis with the published Nucleus CLI.
+Linux also builds the [Cape Solis Android APK](cape-solis#android)
+from the same SDK version.
 
 The SDK repository runs the same workflow against these samples for each
 version it tags. The result is a check on that tag in

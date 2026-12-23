@@ -1,13 +1,13 @@
 {
-  "originHash" : "e7ec11f091041c1f48dda74b83f6a59996fbf5c87e20bfbace7e8161c042b647",
+  "originHash" : "82ec3fe87d33dbaf310381ea57de64fe1b8aecdb2a63abd2e7adad922563acc8",
   "pins" : [
     {
       "identity" : "nucleus-sdk",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nucleus-os/nucleus-sdk",
       "state" : {
-        "revision" : "ce3f6d276739dfcfc4ff0b8b87ea4e0c31f478dc",
-        "version" : "0.0.4"
+        "revision" : "d92a8bd0ebdbe2f4a57b11a5025ff4cc61a2f3c6",
+        "version" : "0.0.5"
       }
     }
   ],
