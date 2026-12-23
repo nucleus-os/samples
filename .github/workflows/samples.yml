@@ -73,6 +73,11 @@ jobs:
           }
           $install = Start-Process $installer -ArgumentList '/quiet','/norestart' -Wait -PassThru
           if ($install.ExitCode) { throw "Swift installation failed with $($install.ExitCode)" }
+          # The runner process predates the install. Refresh Swift's SDK
+          # and executable paths for the next step.
+          $sdk = "$env:LOCALAPPDATA\Programs\Swift\Platforms\6.4.4\Windows.platform\Developer\SDKs\Windows.sdk"
+          if (!(Test-Path $sdk)) { throw "Missing Swift SDK at $sdk" }
+          "SDKROOT=$sdk" | Add-Content $env:GITHUB_ENV
           foreach ($scope in 'Machine','User') {
             [Environment]::GetEnvironmentVariable('Path', $scope).Split(';') |
               Where-Object { $_ -match '\\Swift\\' } | Add-Content $env:GITHUB_PATH
