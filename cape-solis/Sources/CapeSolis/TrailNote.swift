@@ -1,3 +1,29 @@
+#if arch(wasm32)
+import JavaScriptKit
+
+@MainActor
+final class TrailNote {
+    private enum Failure: Error { case unavailable }
+    private var newestEdit = 0
+
+    static func application(privateFiles: String?) -> TrailNote { TrailNote() }
+
+    func restore() async throws -> String {
+        guard let storage = JSObject.global.capeSolis.object,
+            let text = storage.read!().string
+        else { throw Failure.unavailable }
+        return text
+    }
+
+    func save(_ text: String, edit: Int) async throws {
+        guard edit > newestEdit else { return }
+        newestEdit = edit
+        guard let storage = JSObject.global.capeSolis.object,
+            storage.write!(text).boolean == true
+        else { throw Failure.unavailable }
+    }
+}
+#else
 import Foundation
 
 actor TrailNote {
@@ -42,3 +68,4 @@ actor TrailNote {
         try text.write(to: file, atomically: true, encoding: .utf8)
     }
 }
+#endif

@@ -9,6 +9,7 @@ on:
       - .github/assemble-site.sh
       - site/**
       - build-web.sh
+      - cape-solis/**
       - pelagia/**
       - orbit-studio/**
       - field-notes/**
@@ -19,6 +20,7 @@ on:
       - .github/assemble-site.sh
       - site/**
       - build-web.sh
+      - cape-solis/**
       - pelagia/**
       - orbit-studio/**
       - field-notes/**

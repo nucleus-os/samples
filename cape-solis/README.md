@@ -19,6 +19,13 @@ swift test
 swift run
 ```
 
+## Web
+
+Open [Cape Solis](https://nucleus-os.github.io/samples/cape-solis/) in Chrome
+with WebGPU. The trail note stays in this browser's local storage. Clear the
+field to remove it. For a local preview on Linux x86_64, follow the
+[Web prerequisites](../README.md#web) and run `nucleus run --platform web`.
+
 ## Android
 
 On Linux x86_64, install [the Nucleus CLI](https://github.com/nucleus-os/cli),

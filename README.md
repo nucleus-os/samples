@@ -10,7 +10,7 @@ Swift package. Each sample is its own package; run it from its directory.
 
 | Sample | What it shows | Platforms |
 |---|---|---|
-| [`cape-solis`](cape-solis) | Explore an animated coastline, switch between sunset and nightfall, and save a trail note. | macOS, Linux, Windows, Android |
+| [`cape-solis`](cape-solis) | Explore an animated coastline, switch between sunset and nightfall, and save a trail note. | macOS, Linux, Windows, Android, Web |
 | [`ui-basics`](ui-basics) | A NucleusUI window: text, controls, scrolling, animation and gestures. | macOS, Linux, Windows |
 | [`pelagia`](pelagia) | Guide a school of jellyfish with the pointer. Pause playback or change the underwater palette. | macOS, Linux, Windows, Web |
 | [`orbit-studio`](orbit-studio) | Design a radial print with a slider, guide rings, drag gestures and color palettes. | macOS, Linux, Windows, Web |
@@ -21,7 +21,7 @@ Swift package. Each sample is its own package; run it from its directory.
 
 Try them at <https://nucleus-os.github.io/samples/>, or build them yourself.
 
-Landscape, Pelagia, Orbit Studio and Field Notes build for Chrome with hardware
+Cape Solis, Landscape, Pelagia, Orbit Studio and Field Notes build for Chrome with hardware
 WebGPU. Use Linux x86_64 with Swift 6.4.4, Python 3.12+, Node.js, curl,
 GNU tar, xz and bubblewrap with user namespaces. Install the [Nucleus CLI](https://github.com/nucleus-os/cli)
 v0.0.2 or later. Each application uses the same SwiftPM lock on native and
@@ -32,9 +32,9 @@ bash build-web.sh pelagia
 python3 -m http.server 8000 --bind 127.0.0.1 --directory web-sites
 ```
 
-Open [Pelagia](http://127.0.0.1:8000/pelagia/). Substitute `landscape`, `orbit-studio`
+Open [Pelagia](http://127.0.0.1:8000/pelagia/). Substitute `cape-solis`, `landscape`, `orbit-studio`
 or `field-notes` in the command and URL. Omit the argument to build
-all four into a fresh `web-sites` directory. Move previous outputs
+all five into a fresh `web-sites` directory. Move previous outputs
 aside before rebuilding. The [browser workflow](.github/workflows/web.yml)
 builds them for each change and publishes `main` to GitHub Pages with the
 landing page in [`site`](site). It keeps the previous build's files so that
