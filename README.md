@@ -40,7 +40,7 @@ builds them for each change and publishes `main` to GitHub Pages with the
 landing page in [`site`](site). It keeps the previous build's files so that
 a recently cached page still loads. To host them elsewhere, serve each
 directory intact over HTTPS with the
-[SDK's MIME and caching rules](https://github.com/nucleus-os/nucleus/blob/sdk-0.0.3/platforms/web/Package/README.md#deploy).
+[SDK's MIME and caching rules](https://github.com/nucleus-os/nucleus/blob/sdk-0.0.4/platforms/web/Package/README.md#deploy).
 Field Notes uses local browser storage. The isolated Orca check requires
 direct navigation to `/field-notes/#semantics`. Browser and accessibility
 qualification remains experimental.
@@ -55,9 +55,16 @@ A sample whose directory holds a `platforms` file builds only on the platforms i
 build everywhere the SDK does. On Linux, install the development packages the SDK's
 [README](https://github.com/nucleus-os/nucleus-sdk#readme) lists.
 Also install `libdrm-dev`, `libgbm-dev` and `pkgconf` for Linux window presentation.
+If an older Linux build reports a missing `LinuxDBusC` after the SDK update,
+run `swift package clean` inside that sample and rebuild.
 
-Run `swift run` inside a sample directory. The SDK is prebuilt for macOS
-and Linux, so only the sample compiles, and its executable contains the
+On Windows x86_64, install the Visual Studio C++ build tools with the
+Windows 10.0.26100.0 SDK, then Swift 6.4.4. Open a new terminal so it sees
+Swift's environment. The window host selects Vulkan 1.4 or Direct3D 12
+through Dawn at launch.
+
+Run `swift run` inside a sample directory. The SDK is prebuilt for macOS,
+Linux and Windows, so only the sample compiles, and its executable contains the
 parts of Nucleus it uses. Field Notes stores its entries under `NucleusFieldNotesSample`
 in the user's application support directory. Import reads the packaged
 survey and requires no server.
@@ -67,9 +74,11 @@ The SDK's API documentation is at <https://nucleus-os.github.io/nucleus-sdk/>.
 ## Verification
 
 [Native samples](https://github.com/nucleus-os/samples/actions/workflows/samples.yml)
-builds each supported package and runs its tests on Ubuntu 26.04 with
-Swift 6.4.4 and on macOS with Xcode 27.3. Pushes to main and pull
-requests use each sample's exact SDK requirement and checked-in lockfile.
+builds each supported package and runs its tests on Ubuntu 26.04 and
+Windows Server 2025 with Swift 6.4.4, and on macOS with Xcode 27.3.
+The Windows job checks compilation, linking and tests without opening a
+window. Pushes to main and pull requests use each sample's exact SDK
+requirement and checked-in lockfile.
 Linux also builds the [Cape Solis Android APK](cape-solis#android) with
 the published Nucleus CLI and the same SDK version.
 

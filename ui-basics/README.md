@@ -15,6 +15,6 @@ Resize the window, scroll the list, press the button, drag the slider to change 
 speed, and pinch or rotate on a trackpad to see the gesture readout.
 
 Nucleus arrives as the published [`nucleus-sdk`](https://github.com/nucleus-os/nucleus-sdk)
-package, which is published for macOS 27 on Apple silicon today; the sample builds on Linux once
-the SDK is published for Linux. The [API documentation](https://nucleus-os.github.io/nucleus-sdk/)
+package. Follow the [desktop setup instructions](../README.md#native-applications)
+for your platform. The [API documentation](https://nucleus-os.github.io/nucleus-sdk/)
 covers what it uses.

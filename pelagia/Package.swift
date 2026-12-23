@@ -5,7 +5,7 @@ let package = Package(
     name: "Pelagia",
     platforms: [.macOS("27")],
     dependencies: [
-        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.3")
+        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.4")
     ],
     targets: [
         .executableTarget(
