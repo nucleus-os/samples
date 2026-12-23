@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-26.04, xcode-27]
+        runner: [ubuntu-26.04, xcode-27, windows-2025-vs2026]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -62,7 +62,23 @@ jobs:
             xcodebuild -downloadComponent MetalToolchain
           fi
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+      - name: Install Swift 6.4.4 for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP swift.exe
+          curl.exe -fsSL --retry 3 https://download.swift.org/swift-6.4.4-release/windows10/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE-windows10.exe -o $installer
+          if ((Get-FileHash $installer).Hash -ne 'ead2fd8269437d2fbb993f076f05d04824a93b685f0d290d0cedf4c35a51a525') {
+            throw 'Swift installer digest mismatch'
+          }
+          $install = Start-Process $installer -ArgumentList '/quiet','/norestart' -Wait -PassThru
+          if ($install.ExitCode) { throw "Swift installation failed with $($install.ExitCode)" }
+          foreach ($scope in 'Machine','User') {
+            [Environment]::GetEnvironmentVariable('Path', $scope).Split(';') |
+              Where-Object { $_ -match '\\Swift\\' } | Add-Content $env:GITHUB_PATH
+          }
       - name: Build and test supported packages
+        shell: bash
         env:
           SDK_VERSION: ${{ inputs.version }}
         run: bash .github/test-samples.sh

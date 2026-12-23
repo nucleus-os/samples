@@ -3,6 +3,7 @@ set -euo pipefail
 case "$(uname -s)" in
   Darwin) platform=macos ;;
   Linux) platform=linux ;;
+  MINGW*) platform=windows ;;
   *) exit 1 ;;
 esac
 
@@ -17,6 +18,7 @@ for manifest in */Package.swift; do
   (
     cd "$dir"
     version=${SDK_VERSION:-$(jq -er '.pins[] | select(.identity == "nucleus-sdk").state.version' Package.resolved)}
+    version=${version%$'\r'}
     # A version, or a preview of one such as 0.0.4-gestures.1.
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z-]+\.[0-9]+)?$ ]]
     if [[ -n "${SDK_VERSION:-}" ]]; then
