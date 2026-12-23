@@ -95,6 +95,13 @@ private final class Waypoint: View {
     }
 }
 
+// The illustration uses a 360 × 320 drawing space. Leave room for the
+// route header, editor and three rows before growing it on a tall window.
+func stackedCoastHeight(width: Double, height: Double) -> Double {
+    let routeHeight = 12 + 162 + 3 * 72
+    return max(320, min(width * 320 / 360, height - Double(routeHeight))).rounded()
+}
+
 final class CapeGuide: View {
     private var edit = 0
     private let sunset = CapeIllustration(night: false)
@@ -210,19 +217,21 @@ final class CapeGuide: View {
         let x = wide ? split + 16 : left
         let width = max(0, w - x - 20 - safe.right)
         let bottom = h - (insets?.unobscured.bottom ?? 0)
-        let restingY = wide ? safe.top + 14 : 332
+        let coastHeight = wide ? h : stackedCoastHeight(width: w, height: h - safe.bottom)
+        let restingY = wide ? safe.top + 14 : coastHeight + 12
         let lift = max(0, restingY + 126 - bottom)
         let y = restingY - lift
         let offset = wide ? 0 : lift
         let top = max(51, safe.top + 6) - offset
         region.isHidden = top < safe.top
         title.isHidden = top + 17 < safe.top
-        sunset.frame = Rect(x: 0, y: -offset, width: wide ? split : w, height: wide ? h : 320)
+        sunset.frame = Rect(x: 0, y: -offset, width: wide ? split : w, height: coastHeight)
         stars.frame = sunset.frame
         region.frame = Rect(x: left, y: top, width: 220, height: 18)
         title.frame = Rect(x: left - 2, y: top + 17, width: 260, height: 55)
         toggle.frame = Rect(
-            x: left, y: wide ? h - safe.bottom - 60 : 264 - offset, width: 136, height: 46)
+            x: left, y: wide ? h - safe.bottom - 60 : coastHeight - 56 - offset, width: 136,
+            height: 46)
         photo.frame = Rect(x: x + width - 78, y: y, width: 78, height: 48)
         route.frame = Rect(x: x, y: y, width: max(0, width - 80), height: 29)
         stats.frame = Rect(x: x, y: y + 30, width: max(0, width - 80), height: 20)
