@@ -173,9 +173,10 @@ final class GlassSwitch: Toggle {
 final class Lens: View {
     let backdrop = BackdropView(effect: .gaussianBlur(sigma: 0))
     var move: ((Point) -> Void)?
+    private var grabOffset: Point?
     override init() {
         super.init()
-        addTracking()
+        addTracking(cursor: .grab)
         backdrop.isHitTestingEnabled = false
         addSubview(backdrop)
         let finish = Finish()
@@ -187,12 +188,36 @@ final class Lens: View {
         for child in subviews { child.frame = bounds }
         backdrop.cornerRadius = CornerRadius(bounds.size.width / 2)
     }
+    override func hitTest(_ point: Point) -> View? {
+        guard let hit = super.hitTest(point) else { return nil }
+        let radius = bounds.size.width / 2
+        let local = convert(point, from: superview)
+        let x = local.x - radius, y = local.y - radius
+        return x * x + y * y <= radius * radius ? hit : nil
+    }
+    override func gestureRecognizerShouldBegin(_ recognizer: GestureRecognizer) -> Bool {
+        // A drag starting on the glass belongs to the lens. Wheel events
+        // and drags on the surrounding terrain still scroll the viewport.
+        if let scroll = recognizer.view as? ScrollView, recognizer === scroll.panGestureRecognizer {
+            return false
+        }
+        return super.gestureRecognizerShouldBegin(recognizer)
+    }
     override func handleEvent(_ event: Event) -> EventHandling {
         switch event.type {
-        case .pointerDown, .pointerDragged, .touchDown, .touchMoved:
-            move?(convert(event.location, to: superview))
+        case .pointerDown, .touchDown:
+            grabOffset = Point(
+                x: event.location.x - bounds.size.width / 2,
+                y: event.location.y - bounds.size.height / 2)
             return .handled
-        case .pointerUp, .pointerCancelled, .touchUp, .touchCancelled: return .handled
+        case .pointerDragged, .touchMoved:
+            guard let grabOffset else { return .notHandled }
+            let point = convert(event.location, to: superview)
+            move?(Point(x: point.x - grabOffset.x, y: point.y - grabOffset.y))
+            return .handled
+        case .pointerUp, .pointerCancelled, .touchUp, .touchCancelled:
+            grabOffset = nil
+            return .handled
         default: return super.handleEvent(event)
         }
     }

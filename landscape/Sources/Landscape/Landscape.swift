@@ -92,7 +92,7 @@ private final class Studio: View {
             let rect = terrain.frame
             u = min(0.83, max(0.17, (point.x - rect.origin.x) / rect.size.width))
             v = min(0.68, max(0.25, (point.y - rect.origin.y) / rect.size.height))
-            setNeedsLayout()
+            placeLens()
         }
         restore()
         requestFrames { [weak self] frame in self?.tick(frame.targetPresentationNanoseconds) }
@@ -141,7 +141,17 @@ private final class Studio: View {
         sliders[2].value = 0.35
         select(0)
         refresh()
-        setNeedsLayout()
+        placeLens()
+    }
+
+    // Moving the glass only changes its frame. Keep the center normalized
+    // so a window resize or rotation preserves the chosen point.
+    private func placeLens() {
+        let rect = terrain.frame
+        let r = min(rect.size.width, rect.size.height) * 0.145
+        lens.frame = Rect(
+            x: rect.origin.x + rect.size.width * u - r,
+            y: rect.origin.y + rect.size.height * v - r, width: r * 2, height: r * 2)
     }
 
     private func cycle(_ offset: Int) { select((terrain.sceneIndex + offset + 3) % 3) }
@@ -223,9 +233,7 @@ private final class Studio: View {
         badge.placeBaseline(at: center + 5, x: edge - 125, width: 76)
         expand.frame = Rect(x: edge - 37, y: center - 20, width: 40, height: 40)
         terrain.frame = Rect(x: pad, y: top, width: g.artW, height: g.artH)
-        let r = min(g.artW, g.artH) * 0.145
-        lens.frame = Rect(
-            x: pad + g.artW * u - r, y: top + g.artH * v - r, width: r * 2, height: r * 2)
+        placeLens()
         pause.frame = Rect(x: pad + 16, y: top + 16, width: 44, height: 44)
         let cy = top + g.artH - (g.narrow ? 36 : 52), end = pad + g.artW - (g.narrow ? 32 : 48)
         let tx = pad + (g.narrow ? 20 : 34)
