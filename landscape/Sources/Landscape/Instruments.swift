@@ -128,16 +128,18 @@ final class Swatch: ActionControl {
     }
     isolated deinit {}
     override func layout() {
-        preview.frame = Rect(x: 3, y: 3, width: bounds.size.width - 6, height: 58)
-        label.placeBaseline(at: 81, x: 0, width: bounds.size.width)
+        preview.frame = Rect(
+            x: 3, y: 3, width: bounds.size.width - 6, height: bounds.size.height - 29)
+        label.placeBaseline(at: bounds.size.height - 6, x: 0, width: bounds.size.width)
     }
     override func controlStateDidChange() {
         super.controlStateDidChange()
         label.textColor = isSelected ? lilac : muted
     }
     override func draw(in context: GraphicsContext) {
-        if isSelected { context.box(0, 0, bounds.size.width, 64, 12, lilac) }
-        context.box(2, 2, bounds.size.width - 4, 60, 10, panelColor)
+        let height = bounds.size.height - 23
+        if isSelected { context.box(0, 0, bounds.size.width, height, 12, lilac) }
+        context.box(2, 2, bounds.size.width - 4, height - 4, 10, panelColor)
     }
 }
 

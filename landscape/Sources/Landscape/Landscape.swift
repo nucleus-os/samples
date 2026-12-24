@@ -19,7 +19,7 @@ final class Landscape: View {
             x: safe.left, y: safe.top,
             width: max(0, bounds.size.width - safe.left - safe.right),
             height: max(0, bounds.size.height - safe.top - safe.bottom))
-        studio.frame = Rect(origin: .zero, size: studio.documentSize(for: viewport.frame.size))
+        studio.fit(to: viewport.frame.size)
         viewport.clampScrollPosition()
     }
 }
@@ -196,41 +196,59 @@ private final class Studio: View {
         }
     }
 
-    private struct Grid {
+    private struct Grid: Equatable {
         let w: Double, pad: Double, top: Double, panel: Double, side: Double, artW: Double,
             artH: Double, panelY: Double, panelH: Double
         let narrow: Bool
+        var showsBadge: Bool { w >= 350 }
+        var titleSize: Float { narrow ? (artW < 320 ? 26 : 32) : 52 }
         init(_ size: Size) {
             w = size.width
-            narrow = w < 860
-            pad = narrow ? 16 : 34
-            top = narrow ? 74 : 94
+            let short = size.height < 550
+            narrow = w < 860 || short
+            pad = narrow ? min(16, w / 20) : 34
+            top = short ? 58 : narrow ? 74 : 94
             panel = narrow ? w - 2 * pad : 310
             side = narrow ? pad : w - pad - panel
             artW = narrow ? panel : side - pad - 22
-            artH = narrow ? min(490, artW * 1.05) : size.height - top - 130
+            if narrow {
+                artH = min(490, artW * 1.05, max(230, size.height - top - pad))
+            } else {
+                artH = max(470, size.height - top - 130)
+            }
             panelY = narrow ? top + artH + 16 : top
             panelH = narrow ? 470 : artH
         }
-        var columns: Int { narrow ? 2 : 4 }
+        var columns: Int { w < 640 ? 2 : 4 }
         var column: Double { (w - 2 * pad) / Double(columns) }
         var footer: Double { panelY + panelH + 28 }
     }
 
-    func documentSize(for viewport: Size) -> Size {
-        let size = Size(width: max(340, viewport.width), height: max(694, viewport.height))
-        let grid = Grid(size)
-        return Size(width: size.width, height: grid.narrow ? max(size.height, grid.footer + 132) : size.height)
+    private var grid = Grid(.zero)
+
+    func fit(to viewport: Size) {
+        let next = Grid(viewport)
+        if title.font.pointSize != next.titleSize {
+            title.font = .systemFont(ofSize: next.titleSize, weight: .bold)
+        }
+        if grid != next {
+            grid = next
+            setNeedsLayout()
+            setNeedsDisplay()
+        }
+        let height = max(viewport.height, grid.footer + (grid.columns == 2 ? 132 : 80))
+        frame = Rect(x: 0, y: 0, width: viewport.width, height: height)
     }
 
     override func layout() {
-        let g = Grid(bounds.size)
+        let g = grid
         let pad = g.pad, top = g.top, center = top / 2, edge = g.w - pad
         mark.frame = Rect(x: pad, y: center - 16, width: 32, height: 32)
         brand.placeBaseline(at: center + 8, x: pad + 42, width: 111)
         lab.isHidden = g.narrow
         lab.placeBaseline(at: center + 6, x: pad + 173, width: 180)
-        badge.placeBaseline(at: center + 5, x: edge - 125, width: 76)
+        badge.isHidden = !g.showsBadge
+        if g.showsBadge { badge.placeBaseline(at: center + 5, x: edge - 125, width: 76) }
         expand.frame = Rect(x: edge - 37, y: center - 20, width: 40, height: 40)
         terrain.frame = Rect(x: pad, y: top, width: g.artW, height: g.artH)
         placeLens()
@@ -238,22 +256,30 @@ private final class Studio: View {
         let cy = top + g.artH - (g.narrow ? 36 : 52), end = pad + g.artW - (g.narrow ? 32 : 48)
         let tx = pad + (g.narrow ? 20 : 34)
         chapter.placeBaseline(at: cy - (g.narrow ? 28 : 42), x: tx, width: 145)
-        title.font = .systemFont(ofSize: g.narrow ? 32 : 52, weight: .bold)
         // Center the capitals on the scene buttons.
         title.placeBaseline(at: cy + (g.narrow ? 9 : 18), x: tx, width: end - tx - 72)
         previous.frame = Rect(x: end - 70, y: cy - 21, width: 42, height: 42)
         next.frame = Rect(x: end - 21, y: cy - 21, width: 42, height: 42)
 
         let left = g.side + 24, span = g.panel - 48, py = g.panelY
-        let base = py + g.panelH - 218, thumb = (span - 16) / 3
+        let thumb = (span - 16) / 3
+        let extra = g.panelH - 470
+        let previewGrowth = min(56, extra / 3)
+        let gap = (extra - previewGrowth) / 4
+        let motionY = py + 246 + previewGrowth + gap
+        let waveY = motionY + 66 + gap
+        let glassY = waveY + 57 + gap
+        let blurY = glassY + 63 + gap
+        let trackCenters = [motionY, waveY, blurY]
         heading.placeBaseline(at: py + 42, x: left, width: span - 35)
         reset.frame = Rect(x: left + span - 24, y: py + 17, width: 36, height: 36)
         environment.placeBaseline(at: py + 94, x: left, width: span)
-        glass.frame = Rect(x: left, y: base + 88, width: span, height: 42)
+        glass.frame = Rect(x: left, y: glassY - 21, width: span, height: 42)
         for i in 0..<3 {
             swatches[i].frame = Rect(
-                x: left + Double(i) * (thumb + 8) - 3, y: py + 107, width: thumb + 6, height: 87)
-            let y = base + Double(i) * 69 + 15
+                x: left + Double(i) * (thumb + 8) - 3, y: py + 107,
+                width: thumb + 6, height: 87 + previewGrowth)
+            let y = trackCenters[i]
             names[i].placeBaseline(at: y - 17, x: left, width: span - 84)
             values[i].placeBaseline(at: y - 17, x: left + span - 84, width: 84)
             sliders[i].frame = Rect(x: left, y: y - 16, width: span, height: 32)
@@ -267,11 +293,13 @@ private final class Studio: View {
     }
 
     override func draw(in context: GraphicsContext) {
-        let g = Grid(bounds.size)
+        let g = grid
         let end = g.w - g.pad
         if !g.narrow { context.box(g.pad + 153, g.top / 2 - 10, 1, 20, 0, lineColor) }
-        context.box(end - 156, g.top / 2 - 15, 108, 30, 15, ink(0xff192621))
-        context.box(end - 141, g.top / 2 - 3, 6, 6, 3, ink(0xff70e7aa))
+        if g.showsBadge {
+            context.box(end - 156, g.top / 2 - 15, 108, 30, 15, ink(0xff192621))
+            context.box(end - 141, g.top / 2 - 3, 6, 6, 3, ink(0xff70e7aa))
+        }
         context.box(g.side, g.panelY, g.panel, g.panelH, 22, lineColor)
         context.box(g.side + 1, g.panelY + 1, g.panel - 2, g.panelH - 2, 21, panelColor)
         context.box(g.side + 24, g.panelY + 68, g.panel - 48, 1, 0, lineColor)
