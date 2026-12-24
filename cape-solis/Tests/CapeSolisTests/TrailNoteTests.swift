@@ -18,5 +18,16 @@ import Testing
 
 @Test func missingPrivateDirectoryIsReported() async {
     let note = TrailNote(directory: nil)
+    await #expect(throws: CocoaError.self) { try await note.restore() }
     await #expect(throws: CocoaError.self) { try await note.save("Pier", edit: 1) }
+}
+
+@Test func unreadableNoteIsNotTreatedAsMissing() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let file = directory.appendingPathComponent("trail-note.txt")
+    try Data([0xff, 0xfe, 0xff]).write(to: file)
+    let note = TrailNote(directory: directory)
+    await #expect(throws: (any Error).self) { try await note.restore() }
 }

@@ -47,3 +47,6 @@ nucleus run --platform android --device SERIAL
 The note stays in the app’s private files on Android or in
 `CapeSolis/trail-note.txt` under the user’s application support directory
 on desktop. The sample stores the note as plain text and uses no server.
+On Android and Linux, `TrailNote` uses `FoundationEssentials` for atomic
+UTF-8 writes. A missing file starts an empty note. Other read failures
+show “Note unavailable” so a damaged file doesn’t look like a blank note.

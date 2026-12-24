@@ -24,7 +24,11 @@ final class TrailNote {
     }
 }
 #else
+#if os(Android) || os(Linux)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 actor TrailNote {
     private let directory: URL?
@@ -53,7 +57,9 @@ actor TrailNote {
         let file = try location()
         do {
             return try String(contentsOf: file, encoding: .utf8)
-        } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
+        } catch let error as CocoaError
+            where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile
+        {
             return ""
         }
     }
