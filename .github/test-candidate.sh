@@ -20,6 +20,11 @@ fi
   echo '| --- | --- | --- | --- | --- |'
 } >> "$GITHUB_STEP_SUMMARY"
 
+if [[ $PLATFORM == web ]] && compgen -G '/dev/dri/renderD*' >/dev/null; then
+  npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+  export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+fi
+
 check_app() (
   set -euo pipefail
   cd "$1"
@@ -29,7 +34,8 @@ check_app() (
   built=failed
   launch='no display or device'
   capture='unavailable'
-  trap 'echo "| $name | $built | $launch | $capture | untested |" >> "$GITHUB_STEP_SUMMARY"' EXIT
+  interaction=untested
+  trap 'echo "| $name | $built | $launch | $capture | $interaction |" >> "$GITHUB_STEP_SUMMARY"' EXIT
   case $PLATFORM in
     android) nucleus doctor "${args[@]}" --yes ;;
     proton)
@@ -64,6 +70,9 @@ check_app() (
     launch=passed
     test -s "$dir/web.png"
     capture=passed
+    interaction=failed
+    node ../.github/check-web.cjs "$name" "$dir/site" "$(command -v google-chrome || command -v chromium)"
+    interaction=passed
   fi
 )
 

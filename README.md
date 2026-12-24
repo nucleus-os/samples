@@ -136,4 +136,7 @@ For a reviewed PR, provide both `pr:NUMBER` and the exact
 workflow has read permissions and no deployment or shared cache steps.
 Its Proton job provisions Microsoft tools under the project's authorized
 license acceptance. Hosted builds report unavailable devices and displays
-separately. A build alone establishes no interaction or presentation result.
+separately. On a Linux host with a render node, Chrome or Chromium, Node
+and npm, the Web job captures the first frame and uses Playwright to
+activate a control in each sample and verify the resulting accessible text.
+A build alone establishes no interaction or presentation result.

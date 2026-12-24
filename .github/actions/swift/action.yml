@@ -23,6 +23,11 @@ runs:
         xcodebuild -version
         if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
           xcodebuild -downloadComponent MetalToolchain
+          for delay in 1 2 4 8 16; do
+            if xcrun --no-cache -sdk macosx metal --version; then break; fi
+            sleep "$delay"
+          done
+          xcrun --no-cache -sdk macosx metal --version
         fi
         echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
     - name: Install Swift 6.4.4 for Windows
