@@ -40,7 +40,7 @@ builds them for each change and publishes `main` to GitHub Pages with the
 landing page in [`site`](site). It keeps the previous build's files so that
 a recently cached page still loads. To host them elsewhere, serve each
 directory intact over HTTPS with the
-[SDK's MIME and caching rules](https://github.com/nucleus-os/nucleus/blob/sdk-0.0.5/platforms/web/Package/README.md#deploy).
+[SDK's MIME and caching rules](https://github.com/nucleus-os/nucleus/blob/sdk-0.0.8/platforms/web/Package/README.md#deploy).
 Field Notes uses local browser storage. The isolated Orca check requires
 direct navigation to `/field-notes/#semantics`. Browser and accessibility
 qualification remains experimental.

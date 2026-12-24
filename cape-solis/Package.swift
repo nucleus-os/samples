@@ -5,7 +5,7 @@ let package = Package(
     name: "CapeSolis",
     platforms: [.macOS("27")],
     dependencies: [
-        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.5")
+        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.8")
     ],
     targets: [
         .executableTarget(
