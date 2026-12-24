@@ -123,3 +123,6 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           nucleus doctor --platform android --yes
           nucleus build --platform android --json
+      - name: Build the browser samples against the requested SDK without deploying
+        if: runner.os == 'Linux' && inputs.version != ''
+        run: bash build-web.sh

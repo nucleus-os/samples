@@ -84,13 +84,16 @@ builds each supported package and runs its tests on Ubuntu 26.04 and
 Windows Server 2025 with Swift 6.4.4, and on macOS with Xcode 27.3.
 The Windows job checks compilation, linking and tests without opening a
 window. Pushes to main and pull requests use each sample's exact SDK
-requirement and checked-in lockfile.
+requirement and checked-in lockfile. CI checks the requirement SwiftPM
+evaluates and builds with automatic resolution disabled.
 Each desktop host builds Cape Solis with the published Nucleus CLI.
 Linux also builds the [Cape Solis Android APK](cape-solis#android)
 from the same SDK version.
 
 The SDK repository runs the same workflow against these samples for each
-version it tags. The result is a check on that tag in
+version it tags, including the browser builds without deployment. The
+Pages workflow deploys from main and compares each served page, JavaScript
+bundle and Wasm module with the build. The tag result appears in
 [its Actions](https://github.com/nucleus-os/nucleus-sdk/actions/workflows/samples.yml).
 [Release discovery](https://github.com/nucleus-os/samples/actions/workflows/sdk-releases.yml)
 reconciles hourly: it dispatches a run here for each version
