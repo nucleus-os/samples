@@ -2,6 +2,7 @@
 
 import Foundation
 import Nucleus
+import Observation
 
 @main
 struct UIBasics: App {
@@ -13,18 +14,25 @@ struct UIBasics: App {
 }
 
 @MainActor
+@Observable
+private final class SampleModel {
+    var presses = 0
+    var speed = 1.0
+    var gesture = "No gesture yet"
+}
+
+@MainActor
 final class SampleRootView: View {
+    private let model = SampleModel()
     private let title = Label("Nucleus UI basics")
     private let detail = Label(
         "Resize the window, scroll the list, and pinch or rotate anywhere.")
-    private let gestureLabel = Label("No gesture yet")
-    private let button = Button(title: "Press me")
+    private let gestureLabel = Label()
+    private let button = Button(title: "")
     private let slider = Slider()
-    private let sliderLabel = Label("Speed 1.0×")
+    private let sliderLabel = Label()
     private let list = ListView()
     private let track = MotionTrack()
-    private var presses = 0
-    private var speed = 1.0
     private var frames: FrameRequest?
     private var lastFrameNanoseconds: UInt64?
     private var magnification = 1.0
@@ -38,18 +46,11 @@ final class SampleRootView: View {
         gestureLabel.numberOfLines = 0
         slider.accessibilityLabel = "Speed"
 
-        button.onPress { [weak self] _ in
-            guard let self else { return }
-            presses += 1
-            button.title = "Pressed \(presses)×"
-        }
+        button.onPress { [model] _ in model.presses += 1 }
         slider.minimumValue = 0.25
         slider.maximumValue = 4
-        slider.value = 1
-        slider.onChange { [weak self] value in
-            self?.speed = value
-            self?.sliderLabel.text = "Speed \(fixed(value, 2))×"
-        }
+        slider.value = model.speed
+        slider.onChange { [model] value in model.speed = value }
 
         list.cornerRadius = 8
         list.accessibilityLabel = "Sample rows"
@@ -88,6 +89,12 @@ final class SampleRootView: View {
         updateMotion()
     }
 
+    override func updateProperties() {
+        button.title = model.presses == 0 ? "Press me" : "Pressed \(model.presses)×"
+        sliderLabel.text = "Speed \(fixed(model.speed, 2))×"
+        gestureLabel.text = model.gesture
+    }
+
     override var environmentDependencies: UIEnvironmentChanges {
         super.environmentDependencies.union([.textScale, .reducedMotion])
     }
@@ -123,7 +130,7 @@ final class SampleRootView: View {
     private func advance(to time: FrameTime) {
         let now = time.targetPresentationNanoseconds
         if let last = lastFrameNanoseconds, now > last {
-            track.phase += Double(now - last) / 1_000_000_000 * speed
+            track.phase += Double(now - last) / 1_000_000_000 * model.speed
         }
         lastFrameNanoseconds = now
     }
@@ -132,14 +139,14 @@ final class SampleRootView: View {
         switch event.type {
         case .magnify:
             magnification *= 1 + event.magnification
-            gestureLabel.text =
+            model.gesture =
                 "Magnify \(event.scrollPhase) ×\(fixed(magnification, 3))"
                 + " (delta \(fixed(event.magnification, 3)))"
             print("magnify phase=\(event.scrollPhase) delta=\(event.magnification)")
             return .handled
         case .rotate:
             rotation += event.rotation
-            gestureLabel.text =
+            model.gesture =
                 "Rotate \(event.scrollPhase) \(fixed(rotation, 1))°"
                 + " (delta \(fixed(event.rotation, 2))°)"
             print("rotate phase=\(event.scrollPhase) delta=\(event.rotation)")

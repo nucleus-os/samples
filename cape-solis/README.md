@@ -8,6 +8,15 @@ The boat, water and beam animate on separate layers. Two retained views
 crossfade between skies. Rotate the phone or resize the window to move the
 route beside the illustration. The note field moves above the keyboard.
 
+## How the guide updates
+
+[`GuideModel`](Sources/CapeSolis/GuideModel.swift) owns the time of day,
+note and save status. In [`CapeGuide`](Sources/CapeSolis/CapeGuide.swift),
+the sky switch reads `night` in both `updateProperties()` and `draw(in:)`.
+Changing it updates the title and redraws the icon. Typing a note updates
+the count without restarting the sky animation. Each edit has a revision
+so a late restore or save cannot overwrite a newer edit or its warning.
+
 ## Desktop
 
 Use Swift 6.4.4 and the [native prerequisites](../README.md#native-applications).

@@ -12,22 +12,23 @@ private func caption(_ text: String, _ size: Float, _ color: UInt32 = 0xfff7eb, 
 }
 
 private final class SkySwitch: Control {
+    private let model: GuideModel
     let title = caption("Nightfall", 15, 0x102231, bold: true)
 
-    override init() {
+    init(model: GuideModel) {
+        self.model = model
         super.init()
         accessibilityRole = .button
         addSubview(title)
         cornerRadius = 23
-        update(night: false)
     }
 
-    func update(night: Bool) {
+    override func updateProperties() {
+        let night = model.night
         isSelected = night
         title.text = night ? "Sunset" : "Nightfall"
         accessibilityLabel = "Show " + title.text
         backgroundColor = coastColor(night ? 0x8dd9ed : 0xffbc79)
-        setNeedsDisplay()
     }
 
     override func layout() {
@@ -39,7 +40,7 @@ private final class SkySwitch: Control {
         var circle = Path()
         circle.addEllipse(in: Rect(x: 18, y: 15, width: 16, height: 16))
         g.fill(circle, with: .color(ink))
-        if isSelected {
+        if model.night {
             var rays = Path()
             for (x, y) in [
                 (0.0, 1.0), (0.71, 0.71), (1, 0), (0.71, -0.71), (0, -1), (-0.71, -0.71), (-1, 0),
@@ -103,12 +104,12 @@ func stackedCoastHeight(width: Double, height: Double) -> Double {
 }
 
 final class CapeGuide: View {
-    private var edit = 0
+    private let model = GuideModel()
     private let sunset = CapeIllustration(night: false)
     private let stars = CapeIllustration(night: true)
     private let region = caption("PACIFIC COAST     /     01", 11, 0xffdfa4, bold: true)
     private let title = caption("Cape Solis", 36, 0xfff8e9, bold: true)
-    private let toggle = SkySwitch()
+    private let toggle: SkySwitch
     private let photo = ImageView()
     private let route = caption("Lighthouse loop", 21, 0xfff7eb, bold: true)
     private let stats = caption("6.4 km    /    2 hr    /    Moderate", 13, 0xacc3ce)
@@ -129,20 +130,16 @@ final class CapeGuide: View {
     ]
 
     override init() {
+        toggle = SkySwitch(model: model)
         super.init()
         backgroundColor = coastColor(0x0c1b28)
         stars.alphaValue = 0
-        toggle.onPrimaryAction { [weak self] _ in
-            guard let self else { return }
-            let night = stars.alphaValue == 0
+        toggle.onPrimaryAction { [model, stars] _ in
+            model.night.toggle()
             stars.animate(
-                .opacity, from: stars.alphaValue, to: night ? 1 : 0,
+                .opacity, from: stars.alphaValue, to: model.night ? 1 : 0,
                 timing: AnimationTiming(duration: 0.55)
-            ) {
-                [weak self] outcome in
-                guard let self, outcome == .completed else { return }
-                toggle.update(night: night)
-            }
+            )
         }
         photo.source = .resource(
             "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAwCAMAAADZyI/9AAAAJ1BMVEUUOFYmWWxbXmCsjW7VonT5tHdAh5gZWGQ7hI01dYe1uZJmxbdWrKhzzn+XAAABQElEQVRYw+2W27aDIAxECQQoyP9/77FWerwQGLy8dDnPsreTFFeVevLkp0PasGWj6R68ZpvD+ga+scsY+UF3rCDbdVgWOEf+NL9icO+8OmsYu480JTenR6FtKboucC7Ak+KigFsCuAbZcqgtwGpoQaARAVLDCAIDCpo1WBAwLGjUsFJK+5IEtesHN6DgnCwYJyXUwHbgwwSpCaRJAb+imd4WFBfeugeeFuebglKN6k2m9WFEsKshf4todxQTTBv3/xYTYxyGuFkxhcI5WJCT0rBI/E6LQ/l5UJDW3K2DjXhSHQYvkioEJYEBLiRRG243uOJ4hUDzt+gceOeYyP4TdQ0485PLYH+tII1/THwxJwVJJp8UpNQAHxW0X/mo4L2/LjIs6H1lWNA9DFgA769bcM0rFwTjMML15Cy4C/wI4PwB+BNT73LmGpQAAAAASUVORK5CYII="
@@ -160,35 +157,26 @@ final class CapeGuide: View {
         count.alignment = .center
         badge.isHitTestingEnabled = false
         badge.cornerRadius = 12
-        badge.backgroundColor = coastColor(0x99afbb)
         badge.addSubview(count)
         #if os(Android)
         let note = TrailNote.application(privateFiles: uiContext.services.filesDirectory)
         #else
         let note = TrailNote.application(privateFiles: nil)
         #endif
-        Task { [weak self] in
-            do {
-                let text = try await note.restore()
-                guard let self, edit == 0 else { return }
-                field.stringValue = text
-                updateCount(text.count)
-            } catch {
-                if self?.edit == 0 { self?.heading.text = "WAYPOINTS    /    NOTE UNAVAILABLE" }
-            }
+        Task { [model] in
+            model.restore(try? await note.restore())
         }
-        field.onChange = { [weak self] field in
-            guard let self else { return }
+        field.onChange = { [model] field in
             let text = field.stringValue
-            updateCount(text.count)
-            edit += 1
-            let revision = edit
-            Task { [weak self] in
+            // Restoring the model into the field also calls onChange.
+            guard text != model.text else { return }
+            let revision = model.edit(text)
+            Task {
                 do {
                     try await note.save(text, edit: revision)
-                    if self?.edit == revision { self?.heading.text = "WAYPOINTS" }
+                    model.finishSave(revision, succeeded: true)
                 } catch {
-                    if self?.edit == revision { self?.heading.text = "WAYPOINTS    /    NOTE UNSAVED" }
+                    model.finishSave(revision, succeeded: false)
                 }
             }
         }
@@ -200,10 +188,18 @@ final class CapeGuide: View {
         ] { addSubview(view) }
     }
 
-    private func updateCount(_ length: Int) {
+    override func updateProperties() {
+        // Preserve the editor's selection and marked text during local edits.
+        if field.stringValue != model.text { field.stringValue = model.text }
+        let length = model.text.count
         count.text = String(length)
         badge.backgroundColor = coastColor(
             length == 0 ? 0x99afbb : (length >= 60 ? 0xffbc79 : 0x78d8bf))
+        switch model.status {
+        case .ready: heading.text = "WAYPOINTS"
+        case .unavailable: heading.text = "WAYPOINTS    /    NOTE UNAVAILABLE"
+        case .unsaved: heading.text = "WAYPOINTS    /    NOTE UNSAVED"
+        }
     }
 
     override func layout() {

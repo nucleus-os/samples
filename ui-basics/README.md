@@ -2,8 +2,15 @@
 
 One NucleusUI window: labels, a button, a slider, a scrolling list, a view animated by
 per-frame callbacks, and magnify and rotate gestures. Colours follow the system appearance and
-accent colour. The code uses only Nucleus's API, so the same app runs on each platform's own
-Nucleus host.
+accent colour. The same app runs on each desktop host.
+
+## From a press to a label
+
+The button increments `SampleModel.presses`. The view reads that property
+in `updateProperties()` to set the title. Nucleus tracks those reads and
+updates the existing controls before layout. Try changing the speed and
+pressing the button while the ball moves. Only the motion track needs
+the frame callback.
 
 ## How the window fits its contents
 
