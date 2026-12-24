@@ -370,21 +370,24 @@ private final class Notebook: View {
     }
 
     override func layout() {
-        let width = max(260, min(720, bounds.size.width - 48))
-        let left = (bounds.size.width - width) / 2
+        let insets = window?.windowScene?.insets.unobscured ?? .zero
+        let available = bounds.size.width - insets.left - insets.right
+        let width = max(260, min(720, available - 48))
+        let left = insets.left + (available - width) / 2
+        let bottom = bounds.size.height - insets.bottom
         let scale = max(1, uiContext.environment.textScale)
         let extra = scale - 1
         let action = min(width - 100, 108 + 62 * extra)
         let stacked = width < 290 * scale
-        let compact = bounds.size.height < 460
+        let compact = bottom - insets.top < 460
         section.isHidden = compact || width < 255 * scale
         heading.isHidden = compact
         cover.isHidden = compact || width < 175 * scale + 116
-        let top: Double = section.isHidden ? 12 : 68 + 18 * extra
-        section.frame = Rect(x: left, y: 36, width: width, height: 20 * scale)
+        let top = insets.top + (section.isHidden ? 12 : 68 + 18 * extra)
+        section.frame = Rect(x: left, y: insets.top + 36, width: width, height: 20 * scale)
         heading.frame = Rect(x: left, y: top, width: width, height: 52 * scale)
         cover.frame = Rect(x: left + width - 108, y: top - 3, width: 108, height: 54)
-        let editorTop = compact ? 8 : top + 76 + 44 * extra
+        let editorTop = compact ? insets.top + 8 : top + 76 + 44 * extra
         let height = 36 + 18 * extra
         field.frame = Rect(x: left, y: editorTop, width: width - action - 12, height: height + 8)
         query.frame = field.frame
@@ -410,6 +413,6 @@ private final class Notebook: View {
         let listTop = importTop + height + 12
         scroll.rowHeight = 60 * scale
         scroll.frame = Rect(
-            x: left, y: listTop, width: width, height: max(1, bounds.size.height - listTop - 24))
+            x: left, y: listTop, width: width, height: max(1, bottom - listTop - 24))
     }
 }

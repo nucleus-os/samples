@@ -167,13 +167,16 @@ final class Pelagia: View {
         let w = bounds.size.width, h = bounds.size.height
         let small = w < 640
         let m = small ? 20.0 : 48.0
-        title.frame = Rect(x: m + 42, y: m, width: 160, height: 34)
-        hint.frame = Rect(x: m, y: m + 40, width: w - 2 * m, height: 24)
-        chapter.frame = Rect(x: m, y: h - m - 76, width: 120, height: 22)
+        let safe = window?.windowScene?.insets.safeArea ?? .zero
+        let left = m + safe.left, right = w - safe.right - m
+        let top = m + safe.top, bottom = h - safe.bottom - m
+        title.frame = Rect(x: left + 42, y: top, width: 160, height: 34)
+        hint.frame = Rect(x: left, y: top + 40, width: right - left, height: 24)
+        chapter.frame = Rect(x: left, y: bottom - 76, width: 120, height: 22)
         name.font = .systemFont(ofSize: small ? 24 : 44, weight: .bold)
-        name.frame = Rect(x: m, y: h - m - 54, width: w - 2 * m - 118, height: 54)
-        next.frame = Rect(x: w - m - 52, y: h - m - 55, width: 52, height: 52)
-        pause.frame = Rect(x: w - m - 114, y: h - m - 55, width: 52, height: 52)
+        name.frame = Rect(x: left, y: bottom - 54, width: max(0, right - left - 118), height: 54)
+        next.frame = Rect(x: right - 52, y: bottom - 55, width: 52, height: 52)
+        pause.frame = Rect(x: right - 114, y: bottom - 55, width: 52, height: 52)
         setNeedsDisplay()
     }
 
@@ -296,10 +299,9 @@ final class Pelagia: View {
         floatAt(0.80, 0.60, 0.43, -19, 7)
         floatAt(0.22, 0.54, 0.54, 24, 10)
         floatAt(position.x, position.y, 1, 14, 0)
-        let m = w < 640 ? 20.0 : 48.0
         for i in 0..<3 {
-            let x = m + 5 + Double(i) * 10
-            c.fill(oval(x, m + 17, 3, i == 1 ? 15 : 9), with: .color(tint(colors.light)))
+            let x = title.frame.origin.x - 37 + Double(i) * 10
+            c.fill(oval(x, title.frame.origin.y + 17, 3, i == 1 ? 15 : 9), with: .color(tint(colors.light)))
         }
     }
 

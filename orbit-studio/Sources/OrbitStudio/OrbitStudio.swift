@@ -66,24 +66,34 @@ final class OrbitStudio: View {
     }
 
     override func layout() {
-        let w = bounds.size.width, h = bounds.size.height
-        let narrow = w < 750
-        let panel = narrow ? min(w - 48, 410) : 290.0
-        let side = min(narrow ? w - 48 : w - panel - 104, h - (narrow ? 386 : 80), 620)
-        let left = (w - side - (narrow ? 0 : panel + 56)) / 2
-        let x = narrow ? (w - panel) / 2 : left + side + 56
-        let y = narrow ? 44 + side : (h - 326) / 2
-        art.frame = Rect(x: left, y: narrow ? 22 : (h - side) / 2, width: side, height: side)
+        let safe = window?.windowScene?.insets.safeArea ?? .zero
+        let w = bounds.size.width - safe.left - safe.right
+        let h = bounds.size.height - safe.top - safe.bottom
+        let stacked = w < 750 && (h >= 540 || w < 480)
+        let compact = h < (stacked ? 540 : 356)
+        let panel = stacked ? max(48, min(w - 48, 410)) : min(290, w * 0.48)
+        let gap = compact ? 16.0 : 56.0
+        let controls = compact ? 214.0 : 324.0
+        let side = max(0, min(
+            stacked ? w - 48 : w - panel - gap - 48,
+            stacked ? h - controls - 62 : h - 48, 620))
+        let left = safe.left + (w - side - (stacked ? 0 : panel + gap)) / 2
+        let x = stacked ? safe.left + (w - panel) / 2 : left + side + gap
+        let y = safe.top + (stacked ? 44 + side : max(0, (h - controls) / 2))
+        art.frame = Rect(x: left, y: safe.top + (stacked ? 22 : (h - side) / 2), width: side, height: side)
+        eyebrow.isHidden = compact
+        title.isHidden = compact
         eyebrow.frame = Rect(x: x, y: y, width: panel, height: 20)
         title.frame = Rect(x: x, y: y + 25, width: panel, height: 48)
-        status.frame = Rect(x: x, y: y + 78, width: panel, height: 24)
-        density.frame = Rect(x: x, y: y + 136, width: panel, height: 22)
-        slider.frame = Rect(x: x, y: y + 168, width: panel, height: 26)
-        rings.frame = Rect(x: x, y: y + 216, width: panel - 46, height: 24)
-        guides.frame = Rect(x: x + panel - 38, y: y + 216, width: 38, height: 22)
+        status.frame = Rect(x: x, y: compact ? y : y + 78, width: panel, height: 24)
+        let row = y + controls - 188
+        density.frame = Rect(x: x, y: row, width: panel, height: 22)
+        slider.frame = Rect(x: x, y: row + 32, width: panel, height: 26)
+        rings.frame = Rect(x: x, y: row + 80, width: panel - 46, height: 24)
+        guides.frame = Rect(x: x + panel - 38, y: row + 80, width: 38, height: 22)
         let button = (panel - 10) / 2
-        colors.frame = Rect(x: x, y: y + 278, width: button, height: 46)
-        reset.frame = Rect(x: x + button + 10, y: y + 278, width: button, height: 46)
+        colors.frame = Rect(x: x, y: row + 142, width: button, height: 46)
+        reset.frame = Rect(x: x + button + 10, y: row + 142, width: button, height: 46)
     }
 }
 

@@ -25,6 +25,7 @@ final class SampleRootView: View {
     isolated deinit {}
 
     private let model = SampleModel()
+    private let column = View()
     private let title = Label("Nucleus UI basics")
     private let detail = Label(
         "Resize the window, scroll the list, and pinch or rotate anywhere.")
@@ -72,11 +73,11 @@ final class SampleRootView: View {
         // The range gives every row a distinct, stable identifier.
         list.applySnapshot(try! CollectionSnapshot(ids: Array(1...60)))
 
-        layoutStyle.flow = .column
-        layoutStyle.alignItems = .stretch
-        layoutStyle.gap = 12
-        padding(24)
-        setArrangedBody {
+        addSubview(column)
+        column.layoutStyle.flow = .column
+        column.layoutStyle.alignItems = .stretch
+        column.layoutStyle.gap = 12
+        column.setArrangedBody {
             title
             detail
             gestureLabel
@@ -88,6 +89,18 @@ final class SampleRootView: View {
         }
         updateAppearance()
         updateMotion()
+    }
+
+    override func layout() {
+        let safe = window?.windowScene?.insets.safeArea ?? .zero
+        let height = bounds.size.height - safe.top - safe.bottom
+        let compact = height < 360
+        let margin = compact ? 10.0 : 24.0
+        detail.isHidden = compact
+        column.frame = Rect(
+            x: safe.left + margin, y: safe.top + margin,
+            width: max(0, bounds.size.width - safe.left - safe.right - 2 * margin),
+            height: max(0, height - 2 * margin))
     }
 
     override func updateProperties() {

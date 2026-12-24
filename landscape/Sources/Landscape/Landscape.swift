@@ -14,8 +14,12 @@ final class Landscape: View {
     isolated deinit {}
 
     override func layout() {
-        viewport.frame = bounds
-        studio.frame = Rect(origin: .zero, size: studio.documentSize(for: bounds.size))
+        let safe = window?.windowScene?.insets.safeArea ?? .zero
+        viewport.frame = Rect(
+            x: safe.left, y: safe.top,
+            width: max(0, bounds.size.width - safe.left - safe.right),
+            height: max(0, bounds.size.height - safe.top - safe.bottom))
+        studio.frame = Rect(origin: .zero, size: studio.documentSize(for: viewport.frame.size))
         viewport.clampScrollPosition()
     }
 }
