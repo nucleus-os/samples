@@ -120,3 +120,20 @@ tracked pins alone. Rerun a failed job from Actions or start Native samples
 manually with the exact version to test an older tag.
 
 Original code is licensed under [Apache 2.0](LICENSE).
+
+## Try a tested SDK build
+
+Keep every manifest and lockfile on the published pin. With a CLI that
+lists `--sdk` in its help, run `nucleus build --sdk main` in one sample.
+GitHub artifact access may require a token with Actions read permission.
+Use `nucleus sdk use main` to keep that exact attempt for the current
+package and `nucleus sdk reset` to return to SwiftPM.
+
+The manual [candidate workflow](.github/workflows/candidates.yml) resolves
+the selector once and verifies that every result identifies that build.
+For a reviewed PR, provide both `pr:NUMBER` and the exact
+`run:ID/ATTEMPT` to trust. The SDK can execute arbitrary code. The
+workflow has read permissions and no deployment or shared cache steps.
+Its Proton job provisions Microsoft tools under the project's authorized
+license acceptance. Hosted builds report unavailable devices and displays
+separately. A build alone establishes no interaction or presentation result.

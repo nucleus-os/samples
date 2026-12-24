@@ -1,0 +1,28 @@
+name: cli for samples
+description: Check out the verified CLI installer
+runs:
+  using: composite
+  steps:
+    - name: Check out the verified CLI installer
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: nucleus-os/cli
+        ref: 1b637813bf8f96ae0c2522aae1a7f30343b4e978
+        path: .cli
+        persist-credentials: false
+    - name: Install the published Nucleus CLI
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        sh .cli/install.sh
+        echo "$HOME/.nucleus/bin" >> "$GITHUB_PATH"
+    - name: Install the published Nucleus CLI on Windows
+      if: runner.os == 'Windows'
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        ./.cli/install.ps1
+        "$HOME\.nucleus\bin" | Add-Content $env:GITHUB_PATH

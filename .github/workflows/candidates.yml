@@ -1,0 +1,81 @@
+name: SDK candidate qualification
+on:
+  workflow_dispatch:
+    inputs:
+      sdk:
+        description: main, SHA, pr:NUMBER or run:ID/ATTEMPT
+        required: true
+        default: main
+        type: string
+      trust:
+        description: For a reviewed PR only, authorize run:ID/ATTEMPT
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-26.04
+    outputs:
+      sdk: ${{ steps.select.outputs.sdk }}
+      id: ${{ steps.select.outputs.id }}
+      cli: ${{ steps.select.outputs.cli }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/cli
+      - name: Freeze the verification attempt
+        id: select
+        working-directory: ui-basics
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELECTOR: ${{ inputs.sdk }}
+          TRUST: ${{ inputs.trust }}
+        run: |
+          [[ "$SELECTOR" =~ ^(main|[a-f0-9]{7,40}|pr:[0-9]+|run:[0-9]+/[0-9]+)$ ]]
+          version=$(nucleus --version --json | jq -er .version)
+          data=$(nucleus sdk use "$SELECTOR" --trust-sdk "$TRUST" --json)
+          run=$(jq -er '.candidate.index | "run:\(.run)/\(.attempt)"' <<< "$data")
+          id=$(jq -er '.candidate.id | select(test("^[0-9a-f]{64}$"))' <<< "$data")
+          printf 'sdk=%s\nid=%s\ncli=%s\n' "$run" "$id" "$version" >> "$GITHUB_OUTPUT"
+          {
+            echo "Samples $GITHUB_SHA using CLI $version and SDK $run ($id)"
+            jq -r '.candidate.index | "Revision \(.revision) via \(.event)", (.targets | to_entries[] | "- \(.key) — \(.value.standing)")' <<< "$data"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  applications:
+    needs: resolve
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: linux, runner: ubuntu-26.04}
+          - {platform: macos, runner: xcode-27}
+          - {platform: windows, runner: windows-2025-vs2026}
+          - {platform: android, runner: ubuntu-26.04}
+          - {platform: web, runner: ubuntu-26.04}
+          - {platform: proton, runner: ubuntu-26.04}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/swift
+      - uses: ./.github/actions/cli
+      - name: Install isolation tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y bubblewrap xz-utils xvfb
+      - name: Exercise all applications
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SDK: ${{ needs.resolve.outputs.sdk }}
+          EXPECTED_ID: ${{ needs.resolve.outputs.id }}
+          EXPECTED_CLI: ${{ needs.resolve.outputs.cli }}
+          TRUST: ${{ inputs.trust }}
+          PLATFORM: ${{ matrix.platform }}
+        run: bash .github/test-candidate.sh
