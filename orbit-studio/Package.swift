@@ -5,7 +5,7 @@ let package = Package(
     name: "OrbitStudio",
     platforms: [.macOS("27")],
     dependencies: [
-        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.9")
+        .package(url: "https://github.com/nucleus-os/nucleus-sdk", exact: "0.0.10")
     ],
     targets: [
         .executableTarget(
