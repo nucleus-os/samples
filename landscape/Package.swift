@@ -10,7 +10,6 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "Landscape",
-            dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
-            resources: [.copy("Terrain.sksl")])
+            dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")])
     ]
 )

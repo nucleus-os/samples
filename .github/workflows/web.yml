@@ -9,22 +9,18 @@ on:
       - .github/assemble-site.sh
       - site/**
       - build-web.sh
-      - cape-solis/**
-      - pelagia/**
-      - orbit-studio/**
-      - field-notes/**
-      - landscape/**
+      - '*/Package.*'
+      - '*/Sources/**'
+      - '*/Web/**'
   pull_request:
     paths:
       - .github/workflows/web.yml
       - .github/assemble-site.sh
       - site/**
       - build-web.sh
-      - cape-solis/**
-      - pelagia/**
-      - orbit-studio/**
-      - field-notes/**
-      - landscape/**
+      - '*/Package.*'
+      - '*/Sources/**'
+      - '*/Web/**'
 
 permissions:
   contents: read

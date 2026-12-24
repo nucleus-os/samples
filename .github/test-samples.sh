@@ -1,22 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-case "$(uname -s)" in
-  Darwin) platform=macos ;;
-  Linux) platform=linux ;;
-  MINGW*) platform=windows ;;
-  *) exit 1 ;;
-esac
-
 swift --version
-count=0
 for manifest in */Package.swift; do
   dir=${manifest%/*}
-  native=true
-  if [[ -f "$dir/platforms" ]] && ! grep -qw "$platform" "$dir/platforms"; then
-    # Linux also prepares the lockfiles used by the browser builds.
-    [[ "$platform" == linux ]] && grep -qw web "$dir/platforms" || continue
-    native=false
-  fi
   echo "::group::$dir"
   (
     cd "$dir"
@@ -37,7 +23,6 @@ for manifest in */Package.swift; do
       swift package resolve
     fi
     jq -e --arg version "$version" 'any(.pins[]; .identity == "nucleus-sdk" and .state.version == $version)' Package.resolved
-    if [[ "$native" == false ]]; then exit 0; fi
     echo "Building $dir with Nucleus SDK $version"
     swift build --disable-automatic-resolution
     if [[ -d Tests ]]; then
@@ -45,6 +30,4 @@ for manifest in */Package.swift; do
     fi
   )
   echo "::endgroup::"
-  if [[ "$native" == true ]]; then count=$((count + 1)); fi
 done
-((count > 0)) || { echo "No packages for $platform" >&2; exit 1; }

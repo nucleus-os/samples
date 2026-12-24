@@ -3,7 +3,7 @@ import Nucleus
 @main
 struct FieldNotes: App {
     var body: some Scene {
-        WindowGroup("Field Notes") { Notebook(services: NotebookProvider()) }
+        WindowGroup("Field Notes") { Notebook() }
     }
 }
 
@@ -31,7 +31,13 @@ private final class Notebook: View {
     private let toggle = Button(title: "Hide cover")
     private var pulse: FrameRequest?
 
-    private let services: any NotebookServices
+    private lazy var services: any NotebookServices = {
+        #if os(Android)
+        NotebookProvider(privateFiles: uiContext.services.filesDirectory)
+        #else
+        NotebookProvider()
+        #endif
+    }()
     private let status = Label("Restoring…")
     private let receive = Button(title: "Import")
     private var storage: Task<Void, Never>?
@@ -41,8 +47,7 @@ private final class Notebook: View {
     private var restored = false
     private var retrySave = false
 
-    init(services: any NotebookServices) {
-        self.services = services
+    override init() {
         super.init()
         section.fontSize = 13
         section.textColor = Color(0.41, 0.87, 0.79, 1)

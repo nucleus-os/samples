@@ -10,8 +10,7 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "FieldNotes",
-            dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
-            resources: [.copy("survey.txt")]),
+            dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")]),
         .testTarget(name: "FieldNotesTests", dependencies: ["FieldNotes"])
     ]
 )

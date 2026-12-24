@@ -1,0 +1,5 @@
+{
+  "applicationId": "dev.nucleus.samples.landscape",
+  "target": "Landscape",
+  "entry": "LandscapeApp"
+}

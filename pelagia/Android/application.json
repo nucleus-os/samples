@@ -1,0 +1,5 @@
+{
+  "applicationId": "dev.nucleus.samples.pelagia",
+  "target": "Pelagia",
+  "entry": "PelagiaApp"
+}

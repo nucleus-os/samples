@@ -1,6 +1,6 @@
 import { documentServices } from "./services.js"
 
-export function bind(signal, resources) {
+export function bind(signal) {
     const services = documentServices("observations.txt")
     // Compare the last restore under the same origin lock as other writers.
     let previous
@@ -23,9 +23,7 @@ export function bind(signal, resources) {
         notebook(action, text) {
             const controller = new AbortController()
             const request = AbortSignal.any([controller.signal, signal])
-            const result = action === "import"
-                ? Promise.resolve({ status: "ok", value: resources["survey.txt"] })
-                : notebookFile(action, text, request)
+            const result = notebookFile(action, text, request)
             return { result, cancel: () => controller.abort() }
         },
     }

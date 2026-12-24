@@ -1,0 +1,5 @@
+{
+  "applicationId": "dev.nucleus.samples.orbitstudio",
+  "target": "OrbitStudio",
+  "entry": "OrbitStudioApp"
+}

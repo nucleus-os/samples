@@ -2,7 +2,8 @@
 
 One NucleusUI window: labels, a button, a slider, a scrolling list, a view animated by
 per-frame callbacks, and magnify and rotate gestures. Colours follow the system appearance and
-accent colour. The same app runs on each desktop host.
+accent colour. The same app runs on Linux, macOS, Windows, Android and Web.
+Gesture events depend on the input device and host.
 
 ## From a press to a label
 

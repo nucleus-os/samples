@@ -16,7 +16,6 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "UIBasics",
-            dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")],
-            swiftSettings: [.swiftLanguageMode(.v6)])
+            dependencies: [.product(name: "Nucleus", package: "nucleus-sdk")])
     ]
 )

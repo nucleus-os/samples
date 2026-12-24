@@ -109,20 +109,25 @@ jobs:
         run: |
           ./.cli/install.ps1
           "$HOME\.nucleus\bin" | Add-Content $env:GITHUB_PATH
-      - name: Build Cape Solis with the published CLI on this desktop
-        working-directory: cape-solis
+      - name: Build every desktop application with the published CLI
         shell: bash
         run: |
           nucleus --version --json
-          nucleus build --product CapeSolis --json
-      - name: Build Cape Solis for Android from the same SDK pin
+          for manifest in */Package.swift; do
+            (cd "${manifest%/*}" && nucleus build --json)
+          done
+      - name: Build every Android application from the same SDK pins
         if: runner.os == 'Linux'
-        working-directory: cape-solis
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
-          nucleus doctor --platform android --yes
-          nucleus build --platform android --json
+          for manifest in */Package.swift; do
+            (
+              cd "${manifest%/*}"
+              nucleus doctor --platform android --yes
+              nucleus build --platform android --json
+            )
+          done
       - name: Build the browser samples against the requested SDK without deploying
         if: runner.os == 'Linux' && inputs.version != ''
         run: bash build-web.sh

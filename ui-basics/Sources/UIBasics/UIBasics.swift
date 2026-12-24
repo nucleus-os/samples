@@ -1,6 +1,5 @@
 // The column arranges ordinary controls. Only the moving ball uses custom geometry.
 
-import Foundation
 import Nucleus
 import Observation
 
@@ -23,6 +22,8 @@ private final class SampleModel {
 
 @MainActor
 final class SampleRootView: View {
+    isolated deinit {}
+
     private let model = SampleModel()
     private let title = Label("Nucleus UI basics")
     private let detail = Label(
@@ -158,6 +159,8 @@ final class SampleRootView: View {
 }
 
 private final class MotionTrack: View {
+    isolated deinit {}
+
     private let ball = View()
     var phase = 0.0 { didSet { setNeedsLayout() } }
 
@@ -180,12 +183,16 @@ private final class MotionTrack: View {
     override func layout() {
         let diameter = min(24, bounds.size.width, bounds.size.height)
         let travel = bounds.size.width - diameter
-        let position = (sin(phase * .pi) + 1) / 2 * travel
+        let wave = Transform.rotation(radians: phase * .pi).m01
+        let position = (wave + 1) / 2 * travel
         ball.frame = Rect(x: position, y: 0, width: diameter, height: diameter)
     }
 }
 
 /// `value` with `digits` fraction digits.
 private func fixed(_ value: Double, _ digits: Int) -> String {
-    value.formatted(.number.precision(.fractionLength(digits)).grouping(.never))
+    let scale = (0..<digits).reduce(1) { result, _ in result * 10 }
+    guard let scaled = Int(exactly: (abs(value) * Double(scale)).rounded()) else { return String(value) }
+    let fraction = String(scale + scaled % scale).dropFirst()
+    return "\(value < 0 ? "-" : "")\(scaled / scale).\(fraction)"
 }

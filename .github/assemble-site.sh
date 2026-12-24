@@ -10,7 +10,9 @@ cp -R "$root/site" "$output"
 page=$(mktemp)
 trap 'rm -f "$page"' EXIT
 
-for sample in cape-solis landscape pelagia orbit-studio field-notes; do
+for manifest in "$root"/*/Package.swift; do
+  sample=$(basename "$(dirname "$manifest")")
+  grep -Fq "href=\"$sample/\"" "$root/site/index.html" || { echo "Missing link for $sample" >&2; exit 1; }
   cp -R "$built/$sample" "$output/$sample"
   # Pages replaces the whole site, yet browsers may reuse a page for ten
   # minutes. Keep the files the live page names so that page still loads.
