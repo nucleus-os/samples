@@ -170,13 +170,21 @@ final class GlassSwitch: Toggle {
 }
 
 @MainActor
-final class Lens: View {
+final class Lens: View, GestureRecognizerDelegate {
     let backdrop = BackdropView(effect: .gaussianBlur(sigma: 0))
     var move: ((Point) -> Void)?
-    private var grabOffset: Point?
+    private var grabOffset = Point.zero
     override init() {
         super.init()
         addTracking(cursor: .grab)
+        let pan = PanGestureRecognizer { [weak self] gesture in
+            guard let self, gesture.state == .began || gesture.state == .changed else { return }
+            let point = gesture.location(in: superview)
+            move?(Point(x: point.x - grabOffset.x, y: point.y - grabOffset.y))
+        }
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = self
+        addGestureRecognizer(pan)
         backdrop.isHitTestingEnabled = false
         addSubview(backdrop)
         let finish = Finish()
@@ -195,31 +203,13 @@ final class Lens: View {
         let x = local.x - radius, y = local.y - radius
         return x * x + y * y <= radius * radius ? hit : nil
     }
-    override func gestureRecognizerShouldBegin(_ recognizer: GestureRecognizer) -> Bool {
-        // A drag starting on the glass belongs to the lens. Wheel events
-        // and drags on the surrounding terrain still scroll the viewport.
-        if let scroll = recognizer.view as? ScrollView, recognizer === scroll.panGestureRecognizer {
-            return false
-        }
-        return super.gestureRecognizerShouldBegin(recognizer)
-    }
-    override func handleEvent(_ event: Event) -> EventHandling {
-        switch event.type {
-        case .pointerDown, .touchDown:
-            grabOffset = Point(
-                x: event.location.x - bounds.size.width / 2,
-                y: event.location.y - bounds.size.height / 2)
-            return .handled
-        case .pointerDragged, .touchMoved:
-            guard let grabOffset else { return .notHandled }
-            let point = convert(event.location, to: superview)
-            move?(Point(x: point.x - grabOffset.x, y: point.y - grabOffset.y))
-            return .handled
-        case .pointerUp, .pointerCancelled, .touchUp, .touchCancelled:
-            grabOffset = nil
-            return .handled
-        default: return super.handleEvent(event)
-        }
+    func gestureRecognizer(_ recognizer: GestureRecognizer, shouldReceive event: Event) -> Bool {
+        // Keep the exact grab point, including travel before the pan begins.
+        guard recognizer.state == .possible else { return false }
+        grabOffset = Point(
+            x: event.location.x - bounds.size.width / 2,
+            y: event.location.y - bounds.size.height / 2)
+        return true
     }
     private final class Finish: View {
         isolated deinit {}
