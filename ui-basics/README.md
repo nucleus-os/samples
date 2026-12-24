@@ -5,6 +5,22 @@ per-frame callbacks, and magnify and rotate gestures. Colours follow the system 
 accent colour. The code uses only Nucleus's API, so the same app runs on each platform's own
 Nucleus host.
 
+## How the window fits its contents
+
+In [UIBasics.swift](Sources/UIBasics/UIBasics.swift), `SampleRootView`
+arranges a column with `setArrangedBody`. The column stretches children
+across the available width. The button and slider cap their widths,
+the instructions wrap, and `list.grow(1)` gives the remaining height
+to a scrolling list. The list reuses row views as you scroll.
+
+Try changing the instructions to a longer sentence and narrowing the
+window. Watch the list yield space as the text wraps. Then change
+`layoutStyle.gap` to adjust spacing without moving individual controls.
+
+Only `MotionTrack` positions a child by hand. It reports a natural
+size to the column and moves its ball inside the assigned bounds.
+The sample stops requesting frames when Reduce Motion is enabled.
+
 ## Running
 
 ```sh
